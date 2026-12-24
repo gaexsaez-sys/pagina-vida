@@ -1,0 +1,3975 @@
+<!DOCTYPE html>
+<html lang="es" style="color-scheme: dark;">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f1117" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Diario y Rutinas de Dibujo - Anime & Fundamentos</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f1117;
+      --card: #1a1d27;
+      --card-2: #222634;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-hover: #16a34a;
+      --border: #2d3344;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg) !important;
+      color: var(--text) !important;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      min-height: 100vh;
+      background-color: var(--bg);
+    }
+
+    .app-shell.sidebar-collapsed {
+      grid-template-columns: 64px minmax(0, 1fr);
+    }
+
+    /* Barra lateral izquierda tipo workspace */
+    .side-rail {
+      background-color: #13161f;
+      border-right: 1px solid var(--border);
+      padding: 8px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .rail-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 2px;
+    }
+
+    .rail-brand {
+      font-weight: 800;
+      font-size: 0.84rem;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rail-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .rail-btn {
+      width: 100%;
+      justify-content: flex-start;
+      background-color: transparent;
+      color: var(--text);
+      border: 1px solid transparent;
+      padding: 6px 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border-radius: 7px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rail-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .rail-btn {
+      width: 100%;
+      justify-content: flex-start;
+      background-color: transparent;
+      color: var(--text);
+      border: 1px solid transparent;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border-radius: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rail-btn:hover {
+      background-color: #1d2230;
+    }
+
+    .rail-btn.active {
+      background-color: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .rail-section-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 6px 8px 2px;
+      white-space: nowrap;
+    }
+
+    .rail-chats {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex: 1;
+      min-height: 90px;
+      overflow-y: auto;
+    }
+
+    .rail-chat-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      border: 1px solid transparent;
+    }
+
+    .rail-chat-item:hover {
+      background-color: #1d2230;
+    }
+
+    .rail-chat-item.active {
+      background-color: #23293a;
+      color: #f8fafc;
+      border-color: var(--border);
+    }
+
+    .rail-chat-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .rail-chat-del {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 0 3px;
+      font-size: 0.85rem;
+    }
+
+    .rail-chat-del:hover {
+      color: #f87171;
+    }
+
+    .rail-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .profile-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .profile-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+
+    .profile-actions button {
+      padding: 4px 5px;
+      font-size: 0.7rem;
+    }
+
+    /* Botón circular inferior de perfil + menú emergente */
+    .profile-fab-wrap {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      z-index: 950;
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .profile-fab-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      padding: 0;
+      background: var(--card-2);
+      color: #f8fafc;
+      border: 2px solid var(--accent);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .profile-fab-btn:hover {
+      background: #272d3f;
+      transform: scale(1.04);
+    }
+
+    .profile-fab-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .profile-popover {
+      display: none;
+      width: 280px;
+      max-width: calc(100vw - 32px);
+      background: #141822;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    .profile-popover.open {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .profile-popover-head {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .profile-avatar-lg {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(34, 197, 94, 0.18);
+      border: 1.5px solid var(--accent);
+      color: #86efac;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .profile-avatar-lg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .profile-list-mini {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 140px;
+      overflow-y: auto;
+    }
+
+    .profile-item-btn {
+      width: 100%;
+      justify-content: flex-start;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      font-size: 0.76rem;
+      border-radius: 8px;
+    }
+
+    .profile-item-btn.active {
+      border-color: var(--accent);
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+    }
+
+    .app-shell.sidebar-collapsed .rail-brand,
+    .app-shell.sidebar-collapsed .rail-label,
+    .app-shell.sidebar-collapsed .rail-section-title,
+    .app-shell.sidebar-collapsed .rail-chats,
+    .app-shell.sidebar-collapsed .profile-details,
+    .app-shell.sidebar-collapsed .rail-footer .rail-status-text {
+      display: none;
+    }
+
+    .main-workspace {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    /* Barra compacta superior de música */
+    .music-strip {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .music-strip-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .music-now {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .music-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .music-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .music-body {
+      display: none;
+      grid-template-columns: 300px minmax(0, 1fr);
+      gap: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+
+    .music-body.open {
+      display: grid;
+    }
+
+    @media (max-width: 900px) {
+      .music-body.open {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .music-frame-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #0b0d12;
+      border: 1px solid var(--border);
+    }
+
+    .music-frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .music-fallback-note {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 8px;
+      background: #141822;
+      border-top: 1px solid var(--border);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .music-error-banner {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 17, 23, 0.94);
+      color: #f8fafc;
+      padding: 12px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      font-size: 0.76rem;
+    }
+
+    .music-error-banner.visible {
+      display: flex;
+    }
+
+    .music-queue {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 185px;
+      overflow-y: auto;
+    }
+
+    .focus-timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #86efac;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .focus-presets {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .focus-preset-btn {
+      padding: 4px 7px;
+      font-size: 0.72rem;
+    }
+
+    .local-audio-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .local-audio-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .music-track {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+
+    .music-track.active {
+      border-color: var(--accent);
+      background: rgba(34, 197, 94, 0.12);
+    }
+
+    .music-track-title {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    /* Layout 3 columnas compactas */
+    .container {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr 0.95fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    @media (min-width: 1150px) {
+      .container {
+        height: calc(100vh - 86px);
+        min-height: 540px;
+      }
+      .col-pane {
+        height: 100%;
+        overflow-y: auto;
+        padding-right: 2px;
+      }
+    }
+
+    .app-shell.mode-calendar .container {
+      grid-template-columns: 1.55fr 0.85fr;
+    }
+    .app-shell.mode-calendar .pane-routines {
+      display: none;
+    }
+
+    .app-shell.mode-routines .container {
+      grid-template-columns: 1.55fr 0.85fr;
+    }
+    .app-shell.mode-routines .pane-calendar {
+      display: none;
+    }
+
+    .app-shell.mode-jarvis .container {
+      grid-template-columns: 1fr;
+    }
+    .app-shell.mode-jarvis .pane-calendar,
+    .app-shell.mode-jarvis .pane-routines {
+      display: none;
+    }
+
+    .app-shell.mode-zen .music-strip .music-controls .focus-presets,
+    .app-shell.mode-zen .music-strip .music-controls #ambientBtn,
+    .app-shell.mode-zen .music-strip .music-controls #musicToggleBodyBtn,
+    .app-shell.mode-zen .pane-calendar,
+    .app-shell.mode-zen .pane-routines {
+      display: none;
+    }
+
+    .app-shell.mode-zen .container {
+      grid-template-columns: minmax(0, 820px);
+      justify-content: center;
+    }
+
+    @media (max-width: 1149px) {
+      .app-shell,
+      .app-shell.sidebar-collapsed {
+        grid-template-columns: 1fr;
+      }
+      .side-rail {
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .rail-chats {
+        max-height: 120px;
+      }
+      .container,
+      .app-shell.mode-calendar .container,
+      .app-shell.mode-routines .container,
+      .app-shell.mode-jarvis .container {
+        grid-template-columns: 1fr;
+      }
+      .app-shell.mode-calendar .pane-routines,
+      .app-shell.mode-routines .pane-calendar,
+      .app-shell.mode-jarvis .pane-calendar,
+      .app-shell.mode-jarvis .pane-routines {
+        display: block;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .full-height {
+      min-height: 100%;
+    }
+
+    h1 {
+      font-size: 1.12rem;
+      margin: 0 0 4px;
+      color: #f8fafc;
+    }
+
+    h2 {
+      font-size: 0.96rem;
+      margin: 14px 0 8px;
+      color: #f8fafc;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-bottom: 10px;
+    }
+
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 6px;
+    }
+
+    .month-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-transform: capitalize;
+    }
+
+    button {
+      background: var(--accent);
+      color: #052e16;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    button:hover { background: var(--accent-hover); }
+    button.secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button.secondary.active-toggle {
+      border-color: var(--accent);
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.14);
+    }
+    button.danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .weekdays, .days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .weekdays div {
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--muted);
+      padding: 3px 0;
+      font-weight: 600;
+    }
+
+    .day {
+      aspect-ratio: 1;
+      border-radius: 7px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 0.78rem;
+      position: relative;
+      user-select: none;
+    }
+
+    .day.muted { opacity: 0.35; }
+    .day.selected { outline: 2px solid #fff; outline-offset: -2px; }
+
+    .lvl-0 { background: #222634; }
+    .lvl-1 { background: #14532d; color: #dcfce7; }
+    .lvl-2 { background: #166534; color: #dcfce7; }
+    .lvl-3 { background: #15803d; color: #f0fdf4; }
+    .lvl-4 { background: #16a34a; color: #052e16; font-weight: 700; }
+    .lvl-5 { background: #22c55e; color: #052e16; font-weight: 700; }
+    .lvl-6 { background: #4ade80; color: #052e16; font-weight: 800; }
+    .lvl-7 { background: #86efac; color: #052e16; font-weight: 800; }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .legend i {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .stat {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .stat .val { font-size: 1rem; font-weight: 800; color: #4ade80; }
+    .stat .lbl { font-size: 0.68rem; color: var(--muted); }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: 8px 0 3px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 0.82rem;
+      font-family: inherit;
+    }
+
+    textarea { min-height: 64px; resize: vertical; }
+
+    .ref-preview {
+      margin-top: 5px;
+      font-size: 0.76rem;
+    }
+
+    .ref-link {
+      color: #4ade80;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .ref-link:hover { text-decoration: underline; }
+
+    .quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 8px 0;
+    }
+
+    .quick-link-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 0.74rem;
+    }
+
+    .quick-link-chip a {
+      color: #86efac;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .chip-del {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 0 2px;
+      font-size: 0.85rem;
+    }
+
+    .chip-del:hover { color: #f87171; }
+
+    .routine-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+
+    .exercise {
+      padding: 7px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.8rem;
+    }
+
+    .exercise:last-child { border-bottom: none; }
+    .ex-title { font-weight: 700; color: #f8fafc; }
+    .ex-meta { color: #4ade80; font-size: 0.73rem; }
+    .ex-desc { color: var(--muted); font-size: 0.76rem; margin-top: 2px; }
+
+    .custom-panel {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+
+    .custom-ex-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .custom-ex-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 0.76rem;
+      margin-top: 5px;
+    }
+
+    /* Panel J.A.R.V.I.S. */
+    .jarvis-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 500px;
+      overflow: hidden;
+    }
+
+    .jarvis-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: var(--card-2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .jarvis-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .jarvis-fab-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #052e16;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+    }
+
+    .jarvis-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .jarvis-msg {
+      max-width: 92%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      line-height: 1.42;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .jarvis-msg.user {
+      align-self: flex-end;
+      background: var(--accent);
+      color: #052e16;
+      font-weight: 600;
+    }
+
+    .jarvis-msg.assistant {
+      align-self: flex-start;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .jarvis-msg.error {
+      align-self: flex-start;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+
+    .jarvis-msg img {
+      display: block;
+      max-width: 100%;
+      max-height: 140px;
+      border-radius: 7px;
+      margin-bottom: 5px;
+    }
+
+    .jarvis-score-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #86efac;
+      font-size: 0.72rem;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+
+    .monthly-art-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px;
+      margin-top: 10px;
+    }
+
+    .monthly-art-preview {
+      width: 100%;
+      max-height: 165px;
+      object-fit: cover;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      margin-top: 6px;
+      display: none;
+    }
+
+    .monthly-art-preview.visible {
+      display: block;
+    }
+
+    .proposal-card {
+      align-self: flex-start;
+      width: 100%;
+      background: #141822;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      border-radius: 10px;
+      padding: 9px;
+      font-size: 0.78rem;
+    }
+
+    .proposal-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 7px;
+      flex-wrap: wrap;
+    }
+
+    .suggestion-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 7px;
+    }
+
+    .suggestion-chip {
+      background: var(--card-2);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .suggestion-chip:hover {
+      background: rgba(34, 197, 94, 0.16);
+    }
+
+    .jarvis-preview-bar {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      background: #141822;
+      border-top: 1px solid var(--border);
+      font-size: 0.75rem;
+    }
+
+    .jarvis-preview-bar.active { display: flex; }
+    .jarvis-preview-bar img {
+      width: 38px;
+      height: 38px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+
+    .jarvis-input-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px;
+      background: var(--card-2);
+      border-top: 1px solid var(--border);
+    }
+
+    .jarvis-input-row input[type="text"] {
+      flex: 1;
+      padding: 7px 9px;
+      font-size: 0.8rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #052e16;
+      color: #dcfce7;
+      border: 1px solid var(--accent);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      z-index: 999;
+      display: none;
+    }
+
+    /* Modal de configuración */
+    .settings-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 10, 15, 0.72);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .settings-backdrop.open {
+      display: flex;
+    }
+
+    .settings-modal {
+      width: 100%;
+      max-width: 420px;
+      background: #141822;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body style="background:#0f1117;color:#e2e8f0;">
+
+<div class="app-shell mode-all" id="appShell">
+  <!-- BARRA LATERAL IZQUIERDA ORGANIZADA -->
+  <aside class="side-rail" aria-label="Navegación y cuadernos">
+    <div class="rail-top">
+      <div class="rail-brand">⚡ Studio Anime</div>
+      <button type="button" class="secondary" style="padding:4px 7px; font-size:0.75rem;" onclick="toggleSidebarCollapse()" title="Contraer barra">☰</button>
+    </div>
+
+    <div class="rail-nav">
+      <button type="button" class="rail-btn" id="navNewChat" onclick="createNewJarvisSession()">＋ <span class="rail-label">Nuevo chat</span></button>
+      <button type="button" class="rail-btn active" id="navAll" onclick="setWorkspaceMode('all')">⚡ <span class="rail-label">Todo</span></button>
+      <button type="button" class="rail-btn" id="navCalendar" onclick="setWorkspaceMode('calendar')">📅 <span class="rail-label">Calendario</span></button>
+      <button type="button" class="rail-btn" id="navRoutines" onclick="setWorkspaceMode('routines')">📋 <span class="rail-label">Rutinas</span></button>
+      <button type="button" class="rail-btn" id="navJarvis" onclick="setWorkspaceMode('jarvis')">🤖 <span class="rail-label">J.A.R.V.I.S.</span></button>
+      <button type="button" class="rail-btn" id="navZen" onclick="setWorkspaceMode('zen')">🧘 <span class="rail-label">Sin distracciones</span></button>
+    </div>
+
+    <div class="rail-section-title">Cuadernos</div>
+    <div class="rail-chats" id="jarvisSessionList"></div>
+
+    <div class="rail-footer">
+      <span class="rail-status-text">Cuentas en círculo abajo</span>
+    </div>
+  </aside>
+
+  <!-- BOTÓN CIRCULAR INFERIOR DE PERFIL CON MENÚ EMERGENTE -->
+  <div class="profile-fab-wrap" id="profileFabWrap">
+    <button type="button" class="profile-fab-btn" id="profileFabBtn" onclick="toggleProfilePopover()" title="Cambiar cuenta o foto de perfil" aria-label="Menú de cuenta">
+      <span id="profileAvatar">P</span>
+    </button>
+
+    <div class="profile-popover" id="profilePopover" role="dialog" aria-label="Gestión de cuentas">
+      <div class="profile-popover-head">
+        <div class="profile-avatar-lg" id="profileAvatarLg">P</div>
+        <div style="min-width:0; flex:1;">
+          <div id="profilePopoverName" style="font-weight:800; font-size:0.86rem; color:#f8fafc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Principal</div>
+          <div id="profilePopoverTopic" style="font-size:0.72rem; color:var(--muted);">Dibujo / Anime</div>
+        </div>
+        <button type="button" class="secondary" style="padding:3px 7px; font-size:0.72rem;" onclick="triggerProfileAvatarUpload()" title="Cambiar foto">📷</button>
+        <input type="file" id="profileAvatarFile" accept="image/*" style="display:none;" onchange="handleProfileAvatarUpload(event)" />
+      </div>
+
+      <div class="profile-list-mini" id="profileListMini"></div>
+
+      <select id="profileSelect" onchange="switchProfile(this.value)" aria-label="Cambiar cuenta" style="padding:5px 7px; font-size:0.75rem;"></select>
+
+      <div class="profile-actions">
+        <button type="button" class="secondary" onclick="toggleProfileCreate()">+ Perfil</button>
+        <button type="button" class="secondary" onclick="exportActiveProfileJson()">Exportar</button>
+        <button type="button" class="secondary" onclick="triggerImportProfileJson()">Importar</button>
+      </div>
+
+      <div id="profileCreateRow" style="display:none; gap:5px; flex-wrap:wrap;">
+        <input type="text" id="newProfileName" placeholder="Nombre de cuenta..." style="padding:5px 7px; font-size:0.75rem; width:100%;" />
+        <select id="newProfileTopic" aria-label="Temática de la cuenta" style="padding:5px 7px; font-size:0.74rem; width:100%;">
+          <option value="drawing">🎨 Dibujo / Anime</option>
+          <option value="fitness">💪 Gym / Fitness</option>
+          <option value="coding">💻 Programación</option>
+          <option value="study">📚 Estudio / Idiomas</option>
+          <option value="custom">✨ General / Otro</option>
+        </select>
+        <button type="button" onclick="confirmCreateProfile()" style="padding:5px 8px; font-size:0.74rem; width:100%;">Crear cuenta</button>
+      </div>
+
+      <select id="activeProfileTopicSelect" onchange="changeActiveProfileTopic(this.value)" aria-label="Temática actual" style="padding:5px 7px; font-size:0.74rem;">
+        <option value="drawing">🎨 Dibujo / Anime</option>
+        <option value="fitness">💪 Gym / Fitness</option>
+        <option value="coding">💻 Programación</option>
+        <option value="study">📚 Estudio / Idiomas</option>
+        <option value="custom">✨ General / Otro</option>
+      </select>
+      <input type="file" id="importProfileFile" accept="application/json,.json" style="display:none;" onchange="handleImportProfileFile(event)" />
+    </div>
+  </div>
+
+  <div class="main-workspace">
+    <!-- BARRA COMPACTA SUPERIOR: CRONÓMETRO AJUSTABLE + AUDIO LOCAL -->
+    <div class="music-strip" id="musicCard">
+      <div class="music-strip-row">
+        <div class="music-now">
+          <span>⏱️</span>
+          <span class="focus-timer-pill" id="focusTimerDisplay">25:00</span>
+          <span class="music-title" id="musicNowTitle">Audio local: sin pista cargada</span>
+        </div>
+        <div class="music-controls">
+          <div class="focus-presets">
+            <button type="button" class="secondary focus-preset-btn" onclick="setFocusDuration(10, 0)">10m</button>
+            <button type="button" class="secondary focus-preset-btn" onclick="setFocusDuration(25, 0)">25m</button>
+            <button type="button" class="secondary focus-preset-btn" onclick="setFocusDuration(50, 0)">50m</button>
+            <input type="number" id="focusMinutesInput" min="0" max="360" value="25" aria-label="Minutos del cronómetro" title="Minutos" style="width:56px; padding:4px 6px; font-size:0.75rem;" onchange="setFocusDuration(this.value, document.getElementById('focusSecondsInput').value)" />
+            <span style="font-size:0.75rem; color:var(--muted);">:</span>
+            <input type="number" id="focusSecondsInput" min="0" max="59" value="0" aria-label="Segundos del cronómetro" title="Segundos" style="width:54px; padding:4px 6px; font-size:0.75rem;" onchange="setFocusDuration(document.getElementById('focusMinutesInput').value, this.value)" />
+          </div>
+          <button type="button" id="focusStartBtn" onclick="toggleFocusTimer()">▶</button>
+          <button type="button" class="secondary" onclick="resetFocusTimer()" title="Reiniciar cronómetro">↺</button>
+          <button type="button" class="secondary" onclick="prevTrack()" title="Pista anterior">⏮</button>
+          <button type="button" class="secondary" id="musicPlayBtn" onclick="togglePlayMusic()" title="Reproducir/Pausar audio">🎵 ▶</button>
+          <button type="button" class="secondary" onclick="nextTrack()" title="Siguiente pista">⏭</button>
+          <button type="button" class="secondary" id="ambientBtn" onclick="toggleAmbientNoise()" title="Ruido ambiental">🌧️ Ruido</button>
+          <button type="button" class="secondary" id="musicToggleBodyBtn" onclick="toggleMusicDrawer()">Pistas</button>
+          <button type="button" class="secondary" id="zenQuickBtn" onclick="toggleZenMode()" title="Modo sin distracciones">🧘 Foco</button>
+          <button type="button" class="secondary" id="settingsOpenBtn" onclick="openSettingsModal()" title="Configuración">⚙️ Config</button>
+        </div>
+      </div>
+
+      <div class="music-body" id="musicDrawer">
+        <div class="local-audio-box">
+          <div class="local-audio-top">
+            <strong style="font-size:0.8rem; color:#f8fafc;">🎧 Reproductor de música descargada</strong>
+            <label for="localAudioInput" class="secondary" style="margin:0; padding:5px 9px; border-radius:8px; cursor:pointer; font-size:0.75rem;">+ Subir MP3 / WAV / OGG</label>
+            <input type="file" id="localAudioInput" accept="audio/*" multiple style="display:none;" onchange="handleLocalAudioUpload(event)" />
+          </div>
+          <audio id="localAudioElement" controls preload="metadata" style="width:100%; height:34px;"></audio>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:0.75rem; color:var(--muted);">
+            <span>Ruido ambiental:</span>
+            <select id="ambientTypeSelect" onchange="changeAmbientType(this.value)" style="width:auto; padding:4px 8px; font-size:0.75rem;">
+              <option value="brown">Brown noise (suave)</option>
+              <option value="rain">Lluvia</option>
+              <option value="pink">Pink noise</option>
+            </select>
+            <input type="range" id="ambientVolumeSlider" min="0" max="1" step="0.05" value="0.25" oninput="setAmbientVolume(this.value)" style="width:90px;" aria-label="Volumen de ruido ambiental" />
+          </div>
+          <div class="music-fallback-note" style="border-radius:6px; border:1px solid var(--border);">
+            <span>Los archivos quedan activos en esta sesión (por seguridad del navegador no se guardan pesados en JSON).</span>
+          </div>
+        </div>
+        <div>
+          <div class="music-queue" id="musicQueueList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 COLUMNAS COMPACTAS -->
+    <div class="container">
+      <!-- COLUMNA 1: CALENDARIO + REGISTRO -->
+      <div class="col-pane pane-calendar">
+        <div class="card full-height">
+          <h1 id="diaryTitle">Diario de Dibujo</h1>
+          <div class="subtitle" id="diarySubtitle">Constancia diaria · degradado verde de 7 niveles</div>
+
+          <div class="calendar-header">
+            <button type="button" class="secondary" onclick="changeMonth(-1)">◀</button>
+            <div class="month-title" id="monthTitle"></div>
+            <button type="button" class="secondary" onclick="changeMonth(1)">▶</button>
+          </div>
+
+          <div class="weekdays">
+            <div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div>
+          </div>
+          <div class="days" id="calendarDays"></div>
+
+          <div class="legend">
+            <span>0h</span>
+            <i class="lvl-0"></i><i class="lvl-1"></i><i class="lvl-2"></i><i class="lvl-3"></i>
+            <i class="lvl-4"></i><i class="lvl-5"></i><i class="lvl-6"></i><i class="lvl-7"></i>
+            <span>6h+</span>
+          </div>
+
+          <div class="stats">
+            <div class="stat"><div class="val" id="streakVal">0d</div><div class="lbl">Racha</div></div>
+            <div class="stat"><div class="val" id="monthHoursVal">0h</div><div class="lbl">Mes</div></div>
+            <div class="stat"><div class="val" id="daysCountVal">0</div><div class="lbl">Días</div></div>
+          </div>
+
+          <div class="monthly-art-box">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
+              <strong style="font-size:0.8rem; color:#f8fafc;">🏆 Mejor dibujo del mes</strong>
+              <div style="display:flex; gap:5px;">
+                <label for="monthlyArtInput" class="secondary" style="margin:0; padding:4px 8px; border-radius:7px; cursor:pointer; font-size:0.72rem;">Subir</label>
+                <input type="file" id="monthlyArtInput" accept="image/*" style="display:none;" onchange="handleMonthlyArtUpload(event)" />
+                <button type="button" class="danger" style="padding:4px 7px; font-size:0.72rem;" onclick="clearMonthlyArt()">Quitar</button>
+              </div>
+            </div>
+            <img id="monthlyArtImg" class="monthly-art-preview" alt="Mejor dibujo del mes" />
+            <div id="monthlyArtEmpty" class="subtitle" style="margin:6px 0 0;">Sube tu mejor pieza de este mes para comparar el avance.</div>
+          </div>
+
+          <h2>Registro: <span id="selectedDateLabel"></span></h2>
+          <label for="hoursInput" id="hoursLabel">Horas practicadas</label>
+          <input type="number" id="hoursInput" min="0" max="24" step="0.5" placeholder="Ej: 1.5" />
+
+          <label for="dayRefUrl">Enlace de referencia (opcional)</label>
+          <input type="url" id="dayRefUrl" placeholder="https://es.pinterest.com/..." />
+          <div class="ref-preview" id="dayRefPreview"></div>
+
+          <label for="notesInput">Notas del día</label>
+          <textarea id="notesInput" placeholder="Qué practicaste, errores, aciertos..."></textarea>
+
+          <div style="display:flex; gap:6px; margin-top:8px;">
+            <button type="button" style="flex:1;" onclick="saveDayEntry()">Guardar día</button>
+            <button type="button" class="danger" onclick="clearDayEntry()">Borrar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- COLUMNA 2: RUTINAS, BUSCADOR Y ENLACES -->
+      <div class="col-pane pane-routines">
+        <div class="card full-height">
+          <h1 id="routinesTitle">Rutinas & Referencias</h1>
+          <div class="subtitle" id="routinesSubtitle">Terminología JP/EN · rutinas personalizadas</div>
+
+          <div class="quick-links">
+            <span class="quick-link-chip"><a href="https://quickposes.com/en/gestures/timed" target="_blank" rel="noopener noreferrer">Quickposes ↗</a></span>
+            <span class="quick-link-chip"><a href="https://es.pinterest.com" target="_blank" rel="noopener noreferrer">Pinterest ↗</a></span>
+            <span id="customLinksContainer" style="display:contents;"></span>
+          </div>
+
+          <div style="display:flex; gap:5px; margin-bottom:8px; flex-wrap:wrap;">
+            <input type="text" id="newLinkName" placeholder="Nombre link" style="flex:1; min-width:95px;" />
+            <input type="url" id="newLinkUrl" placeholder="https://..." style="flex:1.4; min-width:125px;" />
+            <button type="button" class="secondary" onclick="addCustomLink()">+ Link</button>
+          </div>
+
+          <label for="searchInput">Buscar en todas las rutinas</label>
+          <input type="text" id="searchInput" placeholder="Ej: gesture, manos, perspective..." oninput="renderRoutineView()" />
+
+          <label for="routineSelect">Rutina activa</label>
+          <select id="routineSelect" onchange="renderRoutineView()"></select>
+
+          <div style="display:flex; gap:6px; margin-top:6px;">
+            <button type="button" class="secondary" style="flex:1;" onclick="toggleCustomPanel()">+ Crear / Editar rutina</button>
+            <button type="button" class="danger" id="deleteRoutineBtn" style="display:none;" onclick="deleteActiveCustomRoutine()">Eliminar</button>
+          </div>
+
+          <div class="custom-panel" id="customRoutinePanel" style="display:none;">
+            <label for="customRoutineName">Nombre de rutina personalizada</label>
+            <input type="text" id="customRoutineName" placeholder="Ej: Torso/Pierna, Backend, Escorzo..." />
+            <button type="button" style="margin-top:6px; width:100%;" onclick="saveCustomRoutineMeta()">Guardar rutina</button>
+
+            <div class="custom-ex-row">
+              <input type="text" id="customExTitle" placeholder="Bloque / Ejercicio" style="flex:1.4;" />
+              <input type="text" id="customExMeta" placeholder="4x10 / 15m" style="width:82px;" />
+            </div>
+            <div class="custom-ex-row">
+              <input type="url" id="customExUrl" placeholder="URL referencia (opcional)" style="flex:1;" />
+              <button type="button" class="secondary" onclick="addCustomExercise()">+ Bloque</button>
+            </div>
+            <div id="customExercisesList"></div>
+          </div>
+
+          <div class="routine-box" id="routineContainer"></div>
+        </div>
+      </div>
+
+      <!-- COLUMNA 3: J.A.R.V.I.S. -->
+      <div class="col-pane pane-jarvis">
+        <div class="jarvis-panel" id="jarvisPanel" role="region" aria-label="Asistente J.A.R.V.I.S.">
+          <div class="jarvis-header">
+            <div class="jarvis-title-wrap">
+              <span class="jarvis-fab-badge">J</span>
+              <div>
+                <div style="font-weight:800; font-size:0.88rem; color:#f8fafc;">J.A.R.V.I.S.</div>
+                <div style="font-size:0.7rem; color:var(--muted);">Visión · Rutinas · Links · Música</div>
+              </div>
+            </div>
+            <button type="button" class="secondary" style="padding:4px 8px; font-size:0.72rem;" onclick="clearJarvisChat()">Limpiar</button>
+          </div>
+
+          <div class="jarvis-messages" id="jarvisMessages"></div>
+
+          <div class="jarvis-preview-bar" id="jarvisPreviewBar">
+            <img id="jarvisPreviewImg" alt="Vista previa" />
+            <span id="jarvisPreviewName" style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
+            <button type="button" class="secondary" style="padding:3px 7px; font-size:0.72rem;" onclick="removeJarvisImage()">✕</button>
+          </div>
+
+          <form class="jarvis-input-row" id="jarvisForm" onsubmit="sendJarvisMessage(event)">
+            <label for="jarvisImageInput" class="secondary" style="margin:0; padding:6px 8px; border-radius:8px; cursor:pointer; font-size:0.8rem;" title="Subir dibujo">📷</label>
+            <input type="file" id="jarvisImageInput" accept="image/*" style="display:none;" onchange="handleJarvisImageChange(event)" />
+            <input type="text" id="jarvisInput" placeholder="Pregunta, rutina, link o YT..." autocomplete="off" />
+            <button type="submit" id="jarvisSendBtn">Enviar</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toastBox"></div>
+
+<!-- MODAL DE CONFIGURACIÓN -->
+<div class="settings-backdrop" id="settingsModalBackdrop" role="dialog" aria-modal="true" aria-label="Configuración general">
+  <div class="settings-modal">
+    <div style="display:flex; align-items:center; justify-content:space-between;">
+      <strong style="font-size:0.95rem; color:#f8fafc;">⚙️ Configuración</strong>
+      <button type="button" class="secondary" style="padding:3px 8px;" onclick="closeSettingsModal()">✕</button>
+    </div>
+
+    <div class="settings-row">
+      <label for="cfgAlarmVolume" style="margin:0;">Volumen de alarma</label>
+      <input type="range" id="cfgAlarmVolume" min="0" max="1" step="0.05" value="0.7" style="width:140px;" oninput="updateAppSettings()" />
+    </div>
+
+    <div class="settings-row">
+      <label for="cfgAlarmSound" style="margin:0;">Tono de alarma</label>
+      <select id="cfgAlarmSound" style="width:140px;" onchange="updateAppSettings()">
+        <option value="chime">Campanilla triple</option>
+        <option value="pulse">Pulso fuerte</option>
+        <option value="arcade">Alerta doble</option>
+      </select>
+    </div>
+
+    <div class="settings-row">
+      <label for="cfgDefaultMins" style="margin:0;">Duración base (min / seg)</label>
+      <div style="display:flex; gap:5px; align-items:center;">
+        <input type="number" id="cfgDefaultMins" min="0" max="360" value="25" style="width:62px;" onchange="updateAppSettings()" />
+        <input type="number" id="cfgDefaultSecs" min="0" max="59" value="0" style="width:62px;" onchange="updateAppSettings()" />
+      </div>
+    </div>
+
+    <div class="settings-row">
+      <label for="cfgAutoReset" style="margin:0;">Auto-reiniciar al terminar</label>
+      <input type="checkbox" id="cfgAutoReset" style="width:auto;" onchange="updateAppSettings()" />
+    </div>
+
+    <div class="settings-row">
+      <label for="cfgZenDefault" style="margin:0;">Iniciar en sin distracciones</label>
+      <input type="checkbox" id="cfgZenDefault" style="width:auto;" onchange="updateAppSettings()" />
+    </div>
+
+    <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
+      <button type="button" class="secondary" style="flex:1;" onclick="playFocusChime()">🔊 Probar sonido</button>
+      <button type="button" class="danger" onclick="clearSavedJarvisNotes()">Borrar notas guardadas</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const GEMINI_API_KEY = "";
+  const GEMINI_MODEL = "gemini-3-flash-preview";
+
+  const BUILTIN_ROUTINES = {
+    daily90: {
+      name: "Rutina Diaria Anime & Volumen 3D (90m)",
+      exercises: [
+        {
+          title: "1. Calentamiento — Líneas fantasma",
+          meta: "5m (0-5m)",
+          desc: "Marca dos puntos separados en la hoja, pasa el lápiz en el aire para medir y únelos de un solo trazo moviendo todo el brazo desde el hombro.",
+          url: ""
+        },
+        {
+          title: "1. Calentamiento — Poses rápidas",
+          meta: "5m (5-10m)",
+          desc: "5 poses de 60 segundos en Quickposes. Prohibido borrar y prohibido hacer bolitas en las articulaciones; usa curvas largas y continuas.",
+          url: "https://quickposes.com/en/gestures/timed"
+        },
+        {
+          title: "2. Estructura 3D — Cajas rotadas",
+          meta: "10m",
+          desc: "Dibuja 5 o 6 cajas en distintos ángulos (vistas desde arriba, abajo y de lado).",
+          url: "https://es.pinterest.com"
+        },
+        {
+          title: "2. Estructura 3D — Cilindros orgánicos",
+          meta: "10m",
+          desc: "Dibuja tubos doblados en distintas direcciones y trázales anillos curvos (elipses) alrededor para marcar su profundidad.",
+          url: ""
+        },
+        {
+          title: "3. Construcción de cuerpo 3D — Columna y ejes",
+          meta: "30s / pose (6 poses)",
+          desc: "Elige 6 poses dinámicas (5 min por pose). Paso A: traza la línea curva de la columna y la inclinación de hombros y cadera.",
+          url: "https://quickposes.com/en/gestures/timed"
+        },
+        {
+          title: "3. Construcción de cuerpo 3D — Cajas y cilindros",
+          meta: "4m 30s / pose",
+          desc: "Paso B: coloca dos cajas inclinadas (pecho y cadera) y arma brazos y piernas como cilindros con anillos de dirección. Sin ropa, cara ni dedos.",
+          url: ""
+        },
+        {
+          title: "4. Práctica creativa — Personajes / Ojos",
+          meta: "30m (3x/sem)",
+          desc: "Construye la cabeza como esfera con bloque de mandíbula, traza la cruz facial siguiendo la curvatura 3D y dibuja ojos y cabello con trazos firmes.",
+          url: ""
+        },
+        {
+          title: "4. Práctica creativa — Fondos / Paisajes",
+          meta: "30m (2x/sem)",
+          desc: "Marca línea de horizonte y 1 o 2 puntos de fuga; encaja edificios, calles o habitaciones como cajas simples antes de detallar.",
+          url: "",
+          addableToCustom: true
+        },
+        {
+          title: "Reglas clave de sesión",
+          meta: "Siempre",
+          desc: "Respeta el reloj al cambiar de bloque. Dibuja grande (al menos 1/3 de la hoja). Usa todo el brazo y deja los dedos solo para detalles pequeños.",
+          url: ""
+        }
+      ]
+    },
+    gesture: {
+      name: "Gestos & Acción",
+      exercises: [
+        { title: "Gesture Drawing (2m x 5)", meta: "10m", desc: "Línea de acción y flujo sin detalles.", url: "https://quickposes.com/en/gestures/timed" }
+      ]
+    },
+    construction: {
+      name: "Construcción & Volúmenes",
+      exercises: [
+        { title: "Construction & Volumes", meta: "15m", desc: "Cajas, cilindros y esferas en perspectiva.", url: "https://es.pinterest.com" }
+      ]
+    },
+    head: {
+      name: "Cabeza & Expresión Anime",
+      exercises: [
+        { title: "Anime Head & Expression", meta: "15m", desc: "Eje central, planos del cráneo y mirada.", url: "" }
+      ]
+    },
+    hands: {
+      name: "Manos & Anatomía",
+      exercises: [
+        { title: "Hands & Anatomy Study", meta: "20m", desc: "Bloques de palma, dedos y articulaciones.", url: "" }
+      ]
+    },
+    lineart: {
+      name: "Lineart & Clean-up",
+      exercises: [
+        { title: "Ghosting & Confidence", meta: "10m", desc: "Trazos largos de una sola pasada.", url: "" },
+        { title: "Line Weight Hierarchy", meta: "20m", desc: "Engrosar contornos exteriores y oclusión.", url: "" }
+      ]
+    },
+    color: {
+      name: "Luz, Valor y Color",
+      exercises: [
+        { title: "Value Thumbnails", meta: "15m", desc: "3 tonos: sombra, medio tono y luz.", url: "" },
+        { title: "Cel Shading Anime", meta: "25m", desc: "Bordes definidos y rebote sutil.", url: "" }
+      ]
+    },
+    composition: {
+      name: "Composición y Escena",
+      exercises: [
+        { title: "Silhouette Check", meta: "15m", desc: "Lectura clara de pose en negro.", url: "" },
+        { title: "Perspective Grid", meta: "20m", desc: "1, 2 y 3 puntos de fuga.", url: "" }
+      ]
+    }
+  };
+
+  const TOPIC_PRESETS = {
+    drawing: {
+      label: "Dibujo / Anime",
+      diaryTitle: "Diario de Dibujo",
+      diarySubtitle: "Constancia diaria · degradado verde de 7 niveles",
+      hoursLabel: "Horas practicadas",
+      routinesTitle: "Rutinas & Referencias",
+      routinesSubtitle: "Rutinas separadas · personalizadas",
+      defaultRoutineId: "builtin:daily90",
+      routines: BUILTIN_ROUTINES
+    },
+    fitness: {
+      label: "Gym / Fitness",
+      diaryTitle: "Bitácora de Entreno",
+      diarySubtitle: "Fuerza, cardio y constancia semanal",
+      hoursLabel: "Horas / sesiones (ej: 1.5)",
+      routinesTitle: "Rutinas de Gym",
+      routinesSubtitle: "Series, repeticiones y bloques personalizados",
+      defaultRoutineId: "builtin:push",
+      routines: {
+        push: {
+          name: "Empuje (Pecho, Hombro, Tríceps)",
+          exercises: [
+            { title: "Press Banca / Mancuernas", meta: "4x8-10", desc: "Control excéntrico de 2-3s y retracción escapular.", url: "" },
+            { title: "Press Militar", meta: "3x10", desc: "Core firme sin arquear exceso la zona lumbar.", url: "" },
+            { title: "Elevaciones Laterales", meta: "4x12-15", desc: "Rango controlado para deltoide lateral.", url: "" }
+          ]
+        },
+        pull: {
+          name: "Tirón (Espalda y Bíceps)",
+          exercises: [
+            { title: "Dominadas / Jalón al Pecho", meta: "4x8-12", desc: "Iniciar el tirón con escápulas.", url: "" },
+            { title: "Remo con Barra o Polea", meta: "3x10-12", desc: "Pausa de 1s en contracción.", url: "" }
+          ]
+        },
+        legs: {
+          name: "Pierna y Core",
+          exercises: [
+            { title: "Sentadilla", meta: "4x6-10", desc: "Profundidad cómoda y estabilidad de rodillas.", url: "" },
+            { title: "Peso Muerto Rumano", meta: "3x10", desc: "Énfasis en isquiosurales y glúteo.", url: "" }
+          ]
+        }
+      }
+    },
+    coding: {
+      label: "Programación",
+      diaryTitle: "Bitácora de Código",
+      diarySubtitle: "Proyectos, algoritmos y constancia diaria",
+      hoursLabel: "Horas programando",
+      routinesTitle: "Rutinas Dev",
+      routinesSubtitle: "Práctica técnica y rutinas personalizadas",
+      defaultRoutineId: "builtin:frontend",
+      routines: {
+        frontend: {
+          name: "Frontend & UI Sprint",
+          exercises: [
+            { title: "Maquetación responsive", meta: "25m", desc: "Grid, flexbox y accesibilidad.", url: "" },
+            { title: "Refactor y estado", meta: "25m", desc: "Separar funciones y manejar errores.", url: "" }
+          ]
+        },
+        dsa: {
+          name: "Algoritmos y Lógica",
+          exercises: [
+            { title: "2 problemas de estructuras", meta: "30m", desc: "Analizar complejidad temporal y espacial.", url: "" }
+          ]
+        }
+      }
+    },
+    study: {
+      label: "Estudio / Idiomas",
+      diaryTitle: "Diario de Estudio",
+      diarySubtitle: "Repaso espaciado y sesiones enfocadas",
+      hoursLabel: "Horas de estudio",
+      routinesTitle: "Rutinas de Estudio",
+      routinesSubtitle: "Bloques de repaso y rutinas personalizadas",
+      defaultRoutineId: "builtin:pomodoro",
+      routines: {
+        pomodoro: {
+          name: "Bloque de Estudio Activo",
+          exercises: [
+            { title: "Flashcards / SRS", meta: "15m", desc: "Recuperación activa sin mirar apuntes.", url: "" },
+            { title: "Lectura y resumen", meta: "30m", desc: "Explicar el tema en voz alta.", url: "" }
+          ]
+        }
+      }
+    },
+    custom: {
+      label: "General / Otro",
+      diaryTitle: "Diario de Hábitos",
+      diarySubtitle: "Seguimiento multi-propósito",
+      hoursLabel: "Horas / unidades",
+      routinesTitle: "Rutinas Personalizadas",
+      routinesSubtitle: "Crea tus propias rutinas desde cero",
+      defaultRoutineId: "builtin:starter",
+      routines: {
+        starter: {
+          name: "Rutina Base Editable",
+          exercises: [
+            { title: "Bloque inicial", meta: "15m", desc: "Edita o crea una rutina nueva para tu objetivo.", url: "" }
+          ]
+        }
+      }
+    }
+  };
+
+  function getActiveProfileTopic() {
+    const active = profilesStore.profiles[profilesStore.activeId];
+    const t = active && active.topic ? active.topic : "drawing";
+    return TOPIC_PRESETS[t] ? t : "drawing";
+  }
+
+  function getActiveTopicRoutines() {
+    return TOPIC_PRESETS[getActiveProfileTopic()].routines;
+  }
+
+  function applyTopicLabels() {
+    const topicId = getActiveProfileTopic();
+    const preset = TOPIC_PRESETS[topicId];
+    const topicSel = document.getElementById("activeProfileTopicSelect");
+    if (topicSel) topicSel.value = topicId;
+
+    const setText = (id, txt) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = txt;
+    };
+    setText("diaryTitle", preset.diaryTitle);
+    setText("diarySubtitle", preset.diarySubtitle);
+    setText("hoursLabel", preset.hoursLabel);
+    setText("routinesTitle", preset.routinesTitle);
+    setText("routinesSubtitle", preset.routinesSubtitle);
+  }
+
+  function changeActiveProfileTopic(newTopic) {
+    if (!TOPIC_PRESETS[newTopic]) return;
+    const active = profilesStore.profiles[profilesStore.activeId];
+    if (!active) return;
+    active.topic = newTopic;
+    safeStorageSet("animeProfilesStore", profilesStore);
+    applyTopicLabels();
+    populateRoutineSelector(TOPIC_PRESETS[newTopic].defaultRoutineId);
+    showToast(`Temática: ${TOPIC_PRESETS[newTopic].label}`);
+  }
+
+  function safeStorageSet(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch {}
+  }
+
+  const memoryStorageFallback = {};
+
+  function safeStorageGet(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw === null || raw === undefined) {
+        return Object.prototype.hasOwnProperty.call(memoryStorageFallback, key)
+          ? memoryStorageFallback[key]
+          : fallback;
+      }
+      return JSON.parse(raw);
+    } catch {
+      return Object.prototype.hasOwnProperty.call(memoryStorageFallback, key)
+        ? memoryStorageFallback[key]
+        : fallback;
+    }
+  }
+
+  // Sistema de perfiles / cuentas locales (con migración del estado previo)
+  const PROFILE_STORAGE_KEYS = [
+    "animeDiaryData",
+    "animeMonthlyBestArt",
+    "animeCustomLinks",
+    "animeCustomRoutines",
+    "animeMusicQueue",
+    "animeMusicState",
+    "animeJarvisSessions",
+    "animeActiveJarvisSessionId",
+    "animeJarvisNotes",
+    "animeWorkspaceMode"
+  ];
+
+  let profilesStore = { activeId: "default", profiles: {} };
+
+  function snapshotCurrentProfileData() {
+    const data = {};
+    PROFILE_STORAGE_KEYS.forEach(k => {
+      data[k] = safeStorageGet(k, null);
+    });
+    return data;
+  }
+
+  function applyProfileDataToStorage(data) {
+    PROFILE_STORAGE_KEYS.forEach(k => {
+      if (data && Object.prototype.hasOwnProperty.call(data, k) && data[k] !== null && data[k] !== undefined) {
+        safeStorageSet(k, data[k]);
+      } else {
+        try { localStorage.removeItem(k); } catch {}
+      }
+    });
+  }
+
+  function persistProfilesStore() {
+    const active = profilesStore.profiles[profilesStore.activeId];
+    if (active) {
+      active.data = snapshotCurrentProfileData();
+    }
+    safeStorageSet("animeProfilesStore", profilesStore);
+  }
+
+  function initProfilesStore() {
+    const saved = safeStorageGet("animeProfilesStore", null);
+    if (saved && saved.profiles && Object.keys(saved.profiles).length > 0) {
+      profilesStore = saved;
+      if (!profilesStore.profiles[profilesStore.activeId]) {
+        profilesStore.activeId = Object.keys(profilesStore.profiles)[0];
+      }
+      applyProfileDataToStorage(profilesStore.profiles[profilesStore.activeId].data);
+    } else {
+      const initialData = snapshotCurrentProfileData();
+      profilesStore = {
+        activeId: "default",
+        profiles: {
+          default: { id: "default", name: "Principal", data: initialData }
+        }
+      };
+      safeStorageSet("animeProfilesStore", profilesStore);
+    }
+    renderProfileSelector();
+  }
+
+  function renderProfileSelector() {
+    const sel = document.getElementById("profileSelect");
+    const avatar = document.getElementById("profileAvatar");
+    const avatarLg = document.getElementById("profileAvatarLg");
+    const listMini = document.getElementById("profileListMini");
+    const popName = document.getElementById("profilePopoverName");
+    const popTopic = document.getElementById("profilePopoverTopic");
+    if (!sel) return;
+    const list = Object.values(profilesStore.profiles);
+    sel.innerHTML = list.map(p => {
+      const tLabel = (TOPIC_PRESETS[p.topic] || TOPIC_PRESETS.drawing).label;
+      return `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} · ${escapeHtml(tLabel)}</option>`;
+    }).join("");
+    sel.value = profilesStore.activeId;
+
+    if (listMini) {
+      listMini.innerHTML = list.map(p => {
+        const tLabel = (TOPIC_PRESETS[p.topic] || TOPIC_PRESETS.drawing).label;
+        const isActive = p.id === profilesStore.activeId;
+        const badge = p.avatar
+          ? `<img src="${p.avatar}" alt="" style="width:18px;height:18px;border-radius:50%;object-fit:cover;" />`
+          : `<span>${escapeHtml((p.name || "P").trim().charAt(0).toUpperCase())}</span>`;
+        return `
+          <button type="button" class="profile-item-btn ${isActive ? "active" : ""}" onclick="switchProfile('${escapeHtml(p.id)}')">
+            ${badge}
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(p.name)} · ${escapeHtml(tLabel)}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    const active = profilesStore.profiles[profilesStore.activeId];
+    if (active) {
+      const letter = (active.name || "P").trim().charAt(0).toUpperCase();
+      const tLabel = (TOPIC_PRESETS[active.topic] || TOPIC_PRESETS.drawing).label;
+      if (avatar) {
+        avatar.innerHTML = active.avatar
+          ? `<img src="${active.avatar}" alt="${escapeHtml(active.name)}" />`
+          : letter;
+      }
+      if (avatarLg) {
+        avatarLg.innerHTML = active.avatar
+          ? `<img src="${active.avatar}" alt="${escapeHtml(active.name)}" />`
+          : letter;
+      }
+      if (popName) popName.textContent = active.name;
+      if (popTopic) popTopic.textContent = tLabel;
+    }
+    applyTopicLabels();
+  }
+
+  function toggleProfilePopover() {
+    const pop = document.getElementById("profilePopover");
+    if (!pop) return;
+    pop.classList.toggle("open");
+  }
+
+  function triggerProfileAvatarUpload() {
+    const inp = document.getElementById("profileAvatarFile");
+    if (inp) inp.click();
+  }
+
+  function handleProfileAvatarUpload(ev) {
+    const file = ev.target.files && ev.target.files[0];
+    ev.target.value = "";
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const size = 128;
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        const active = profilesStore.profiles[profilesStore.activeId];
+        if (active) {
+          active.avatar = canvas.toDataURL("image/jpeg", 0.82);
+          safeStorageSet("animeProfilesStore", profilesStore);
+          renderProfileSelector();
+          showToast("Foto de perfil actualizada");
+        }
+      };
+      img.src = String(reader.result || "");
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function toggleProfileCreate() {
+    const row = document.getElementById("profileCreateRow");
+    if (!row) return;
+    const isOpen = row.style.display === "flex";
+    row.style.display = isOpen ? "none" : "flex";
+    if (!isOpen) {
+      const input = document.getElementById("newProfileName");
+      if (input) input.focus();
+    }
+  }
+
+  function confirmCreateProfile() {
+    const input = document.getElementById("newProfileName");
+    const topicSelect = document.getElementById("newProfileTopic");
+    const name = (input ? input.value : "").trim();
+    const topic = topicSelect && TOPIC_PRESETS[topicSelect.value] ? topicSelect.value : "drawing";
+    if (!name) {
+      showToast("Escribe un nombre para el perfil");
+      return;
+    }
+    saveJarvisSessions();
+    saveMusicState();
+    persistProfilesStore();
+
+    const id = `prof_${Date.now()}`;
+    profilesStore.profiles[id] = {
+      id,
+      name,
+      topic,
+      data: {
+        animeDiaryData: {},
+        animeCustomLinks: [],
+        animeCustomRoutines: {},
+        animeMusicQueue: [],
+        animeMusicState: { currentIdx: -1, isPlaying: false, shuffle: false, drawerOpen: false },
+        animeJarvisSessions: [],
+        animeActiveJarvisSessionId: "",
+        animeWorkspaceMode: "all"
+      }
+    };
+    profilesStore.activeId = id;
+    safeStorageSet("animeProfilesStore", profilesStore);
+    if (input) input.value = "";
+    toggleProfileCreate();
+    reloadWorkspaceFromActiveProfile();
+    showToast(`Perfil "${name}" (${TOPIC_PRESETS[topic].label}) creado`);
+  }
+
+  function switchProfile(id) {
+    if (!profilesStore.profiles[id] || id === profilesStore.activeId) return;
+    saveJarvisSessions();
+    saveMusicState();
+    persistProfilesStore();
+    profilesStore.activeId = id;
+    safeStorageSet("animeProfilesStore", profilesStore);
+    reloadWorkspaceFromActiveProfile();
+    showToast(`Perfil: ${profilesStore.profiles[id].name}`);
+  }
+
+  function reloadWorkspaceFromActiveProfile() {
+    const active = profilesStore.profiles[profilesStore.activeId];
+    applyProfileDataToStorage(active ? active.data : {});
+
+    diaryData = safeStorageGet("animeDiaryData", {});
+    monthlyBestArt = safeStorageGet("animeMonthlyBestArt", {});
+    customLinks = safeStorageGet("animeCustomLinks", []);
+    customRoutines = safeStorageGet("animeCustomRoutines", {});
+    jarvisNotes = safeStorageGet("animeJarvisNotes", []);
+    musicQueue = safeStorageGet("animeMusicQueue", []);
+    musicState = {
+      currentIdx: -1,
+      isPlaying: false,
+      shuffle: false,
+      drawerOpen: false,
+      ...(safeStorageGet("animeMusicState", {}) || {})
+    };
+
+    renderProfileSelector();
+    renderCustomLinks();
+    populateRoutineSelector(TOPIC_PRESETS[getActiveProfileTopic()].defaultRoutineId);
+    selectDay(selectedKey || formatKey(new Date()));
+    renderMusicPlayer();
+    initJarvisChat();
+    renderJarvisSessionList();
+    setWorkspaceMode(safeStorageGet("animeWorkspaceMode", "all"));
+  }
+
+  function exportActiveProfileJson() {
+    saveJarvisSessions();
+    saveMusicState();
+    persistProfilesStore();
+    const active = profilesStore.profiles[profilesStore.activeId];
+    if (!active) return;
+    const payload = {
+      app: "Diario y Rutinas de Dibujo - Anime & Fundamentos",
+      exportedAt: new Date().toISOString(),
+      profileName: active.name,
+      topic: active.topic || "drawing",
+      data: active.data
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const safeSlug = active.name.toLowerCase().replace(/[^a-z0-9-_]+/g, "_");
+    a.href = url;
+    a.download = `perfil_${safeSlug || "dibujo"}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast("Perfil exportado en JSON");
+  }
+
+  function triggerImportProfileJson() {
+    const inp = document.getElementById("importProfileFile");
+    if (inp) inp.click();
+  }
+
+  function handleImportProfileFile(ev) {
+    const file = ev.target.files && ev.target.files[0];
+    ev.target.value = "";
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || ""));
+        const importedData = parsed && parsed.data ? parsed.data : parsed;
+        if (!importedData || typeof importedData !== "object") {
+          showToast("Archivo JSON no válido");
+          return;
+        }
+        saveJarvisSessions();
+        saveMusicState();
+        persistProfilesStore();
+
+        const baseName = (parsed && parsed.profileName) || file.name.replace(/\.json$/i, "") || "Compartido";
+        const importedTopic = parsed && parsed.topic && TOPIC_PRESETS[parsed.topic] ? parsed.topic : "drawing";
+        const id = `prof_${Date.now()}`;
+        profilesStore.profiles[id] = { id, name: `${baseName} (imp.)`, topic: importedTopic, data: importedData };
+        profilesStore.activeId = id;
+        safeStorageSet("animeProfilesStore", profilesStore);
+        reloadWorkspaceFromActiveProfile();
+        showToast(`Perfil "${baseName}" importado`);
+      } catch {
+        showToast("No se pudo leer el JSON");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function isValidHttpUrl(url) {
+    try {
+      const u = new URL(String(url || "").trim());
+      return u.protocol === "https:" || u.protocol === "http:";
+    } catch {
+      return false;
+    }
+  }
+
+  function showToast(msg) {
+    const box = document.getElementById("toastBox");
+    if (!box) return;
+    box.textContent = msg;
+    box.style.display = "block";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { box.style.display = "none"; }, 2400);
+  }
+
+  // Calendario
+  let currentDate = new Date();
+  let selectedKey = "";
+  let diaryData = safeStorageGet("animeDiaryData", {});
+  let monthlyBestArt = safeStorageGet("animeMonthlyBestArt", {});
+
+  function getMonthKey(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    return `${y}-${m}`;
+  }
+
+  function renderMonthlyBestArt() {
+    const mKey = getMonthKey(currentDate);
+    const img = document.getElementById("monthlyArtImg");
+    const empty = document.getElementById("monthlyArtEmpty");
+    const entry = monthlyBestArt[mKey];
+    if (!img || !empty) return;
+    if (entry && entry.dataUrl) {
+      img.src = entry.dataUrl;
+      img.classList.add("visible");
+      empty.style.display = "none";
+    } else {
+      img.removeAttribute("src");
+      img.classList.remove("visible");
+      empty.style.display = "block";
+    }
+  }
+
+  function handleMonthlyArtUpload(ev) {
+    const file = ev.target && ev.target.files && ev.target.files[0];
+    if (ev.target) ev.target.value = "";
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 720;
+        const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round((img.width || 1) * scale));
+        canvas.height = Math.max(1, Math.round((img.height || 1) * scale));
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const mKey = getMonthKey(currentDate);
+        monthlyBestArt[mKey] = {
+          dataUrl: canvas.toDataURL("image/jpeg", 0.8),
+          updatedAt: new Date().toISOString()
+        };
+        safeStorageSet("animeMonthlyBestArt", monthlyBestArt);
+        persistProfilesStore();
+        renderMonthlyBestArt();
+        showToast(`Mejor dibujo guardado (${mKey})`);
+      };
+      img.src = String(reader.result || "");
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function clearMonthlyArt() {
+    const mKey = getMonthKey(currentDate);
+    if (!monthlyBestArt[mKey]) return;
+    delete monthlyBestArt[mKey];
+    safeStorageSet("animeMonthlyBestArt", monthlyBestArt);
+    persistProfilesStore();
+    renderMonthlyBestArt();
+    showToast("Dibujo del mes eliminado");
+  }
+
+  function hoursToLevel(h) {
+    const n = Number(h) || 0;
+    if (n <= 0) return 0;
+    if (n < 1) return 1;
+    if (n < 1.5) return 2;
+    if (n < 2) return 3;
+    if (n < 3) return 4;
+    if (n < 4) return 5;
+    if (n < 6) return 6;
+    return 7;
+  }
+
+  function changeMonth(delta) {
+    currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + delta, 1);
+    renderCalendar();
+  }
+
+  function renderCalendar() {
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+    document.getElementById("monthTitle").textContent =
+      currentDate.toLocaleDateString("es-ES", { month: "long", year: "numeric" });
+
+    const firstDay = new Date(year, month, 1);
+    const startOffset = (firstDay.getDay() + 6) % 7;
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const prevMonthDays = new Date(year, month, 0).getDate();
+
+    const grid = document.getElementById("calendarDays");
+    grid.innerHTML = "";
+
+    let monthHours = 0;
+    let monthDays = 0;
+
+    for (let i = 0; i < 42; i++) {
+      const cell = document.createElement("div");
+      cell.className = "day";
+      let dNum, key, isMuted = false;
+
+      if (i < startOffset) {
+        dNum = prevMonthDays - startOffset + i + 1;
+        key = formatKey(new Date(year, month - 1, dNum));
+        isMuted = true;
+      } else if (i >= startOffset + daysInMonth) {
+        dNum = i - (startOffset + daysInMonth) + 1;
+        key = formatKey(new Date(year, month + 1, dNum));
+        isMuted = true;
+      } else {
+        dNum = i - startOffset + 1;
+        key = formatKey(new Date(year, month, dNum));
+        const entry = diaryData[key];
+        if (entry && Number(entry.hours) > 0) {
+          monthHours += Number(entry.hours);
+          monthDays++;
+        }
+      }
+
+      const entry = diaryData[key];
+      const lvl = hoursToLevel(entry ? entry.hours : 0);
+      cell.classList.add(`lvl-${lvl}`);
+      if (isMuted) cell.classList.add("muted");
+      if (key === selectedKey) cell.classList.add("selected");
+      cell.textContent = dNum;
+      cell.onclick = () => selectDay(key);
+      grid.appendChild(cell);
+    }
+
+    document.getElementById("monthHoursVal").textContent = `${monthHours.toFixed(1).replace(/\.0$/, "")}h`;
+    document.getElementById("daysCountVal").textContent = String(monthDays);
+    document.getElementById("streakVal").textContent = `${computeStreak()}d`;
+    renderMonthlyBestArt();
+  }
+
+  function computeStreak() {
+    let streak = 0;
+    const d = new Date();
+    for (let i = 0; i < 365; i++) {
+      const key = formatKey(d);
+      const entry = diaryData[key];
+      if (entry && Number(entry.hours) > 0) {
+        streak++;
+      } else if (i > 0) {
+        break;
+      }
+      d.setDate(d.getDate() - 1);
+    }
+    return streak;
+  }
+
+  function selectDay(key) {
+    selectedKey = key;
+    document.getElementById("selectedDateLabel").textContent = key;
+    const entry = diaryData[key] || {};
+    document.getElementById("hoursInput").value = entry.hours || "";
+    document.getElementById("notesInput").value = entry.notes || "";
+    document.getElementById("dayRefUrl").value = entry.refUrl || "";
+    updateDayRefPreview();
+    renderCalendar();
+  }
+
+  function updateDayRefPreview() {
+    const url = document.getElementById("dayRefUrl").value.trim();
+    const box = document.getElementById("dayRefPreview");
+    if (isValidHttpUrl(url)) {
+      box.innerHTML = `<a class="ref-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Abrir referencia ↗</a>`;
+    } else {
+      box.innerHTML = "";
+    }
+  }
+
+  function saveDayEntry() {
+    if (!selectedKey) return;
+    const hours = parseFloat(document.getElementById("hoursInput").value) || 0;
+    const notes = document.getElementById("notesInput").value.trim();
+    const refUrlRaw = document.getElementById("dayRefUrl").value.trim();
+    const refUrl = isValidHttpUrl(refUrlRaw) ? refUrlRaw : "";
+    diaryData[selectedKey] = { hours, notes, refUrl };
+    safeStorageSet("animeDiaryData", diaryData);
+    renderCalendar();
+    showToast("Día guardado");
+  }
+
+  function clearDayEntry() {
+    if (!selectedKey) return;
+    delete diaryData[selectedKey];
+    safeStorageSet("animeDiaryData", diaryData);
+    selectDay(selectedKey);
+    showToast("Registro borrado");
+  }
+
+  // Enlaces personalizados
+  let customLinks = safeStorageGet("animeCustomLinks", []);
+
+  function renderCustomLinks() {
+    const wrap = document.getElementById("customLinksContainer");
+    if (!wrap) return;
+    wrap.innerHTML = customLinks.map((lnk, idx) => `
+      <span class="quick-link-chip">
+        <a href="${escapeHtml(lnk.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lnk.name)} ↗</a>
+        <button type="button" class="chip-del" onclick="removeCustomLink(${idx})" title="Eliminar">×</button>
+      </span>
+    `).join("");
+  }
+
+  function addCustomLink() {
+    const name = document.getElementById("newLinkName").value.trim();
+    const url = document.getElementById("newLinkUrl").value.trim();
+    if (!name || !isValidHttpUrl(url)) {
+      showToast("Escribe nombre y URL válida (http/https)");
+      return;
+    }
+    customLinks.push({ name, url });
+    safeStorageSet("animeCustomLinks", customLinks);
+    document.getElementById("newLinkName").value = "";
+    document.getElementById("newLinkUrl").value = "";
+    renderCustomLinks();
+  }
+
+  function removeCustomLink(idx) {
+    customLinks.splice(idx, 1);
+    safeStorageSet("animeCustomLinks", customLinks);
+    renderCustomLinks();
+  }
+
+  // Rutinas personalizadas
+  let customRoutines = safeStorageGet("animeCustomRoutines", {});
+
+  function populateRoutineSelector(selectId) {
+    const sel = document.getElementById("routineSelect");
+    const topicRoutines = getActiveTopicRoutines();
+    const defaultId = TOPIC_PRESETS[getActiveProfileTopic()].defaultRoutineId;
+    const current = selectId || sel.value || defaultId;
+    let html = `<optgroup label="Rutinas de la cuenta">`;
+    Object.entries(topicRoutines).forEach(([k, r]) => {
+      html += `<option value="builtin:${k}">${escapeHtml(r.name)}</option>`;
+    });
+    html += `</optgroup>`;
+    const customKeys = Object.keys(customRoutines);
+    if (customKeys.length) {
+      html += `<optgroup label="Rutinas personalizadas">`;
+      customKeys.forEach(k => {
+        html += `<option value="custom:${k}">★ ${escapeHtml(customRoutines[k].name)}</option>`;
+      });
+      html += `</optgroup>`;
+    }
+    sel.innerHTML = html;
+    if (sel.querySelector(`option[value="${current}"]`)) {
+      sel.value = current;
+    } else {
+      sel.value = defaultId;
+    }
+    renderRoutineView();
+  }
+
+  function getActiveRoutineObj() {
+    const topicRoutines = getActiveTopicRoutines();
+    const defaultKey = Object.keys(topicRoutines)[0];
+    const val = document.getElementById("routineSelect").value || `builtin:${defaultKey}`;
+    const [type, key] = val.split(":");
+    if (type === "custom" && customRoutines[key]) {
+      return { type: "custom", key, data: customRoutines[key] };
+    }
+    return { type: "builtin", key: key || defaultKey, data: topicRoutines[key] || topicRoutines[defaultKey] };
+  }
+
+  function renderRoutineView() {
+    const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+    const active = getActiveRoutineObj();
+    const topicRoutines = getActiveTopicRoutines();
+    const delBtn = document.getElementById("deleteRoutineBtn");
+    delBtn.style.display = active.type === "custom" ? "inline-flex" : "none";
+
+    const container = document.getElementById("routineContainer");
+    const list = q
+      ? Object.values(topicRoutines).concat(Object.values(customRoutines)).flatMap(r =>
+          (r.exercises || []).filter(ex =>
+            `${ex.title} ${ex.desc} ${r.name}`.toLowerCase().includes(q)
+          )
+        )
+      : (active.data.exercises || []);
+
+    if (!list.length) {
+      container.innerHTML = `<div class="subtitle">Sin ejercicios que coincidan.</div>`;
+    } else {
+      container.innerHTML = list.map((ex, i) => `
+        <div class="exercise">
+          <div class="ex-title">${escapeHtml(ex.title)} <span class="ex-meta">· ${escapeHtml(ex.meta || "")}</span></div>
+          <div class="ex-desc">${escapeHtml(ex.desc || "")}</div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:4px;">
+            ${isValidHttpUrl(ex.url) ? `<a class="ref-link" style="font-size:0.74rem;" href="${escapeHtml(ex.url)}" target="_blank" rel="noopener noreferrer">Abrir referencia ↗</a>` : ""}
+            ${ex.addableToCustom ? `<button type="button" class="secondary" style="padding:3px 8px; font-size:0.71rem;" onclick="addLandscapeBlockToCustom(${i})">+ Agregar paisajes a mi rutina</button>` : ""}
+          </div>
+        </div>
+      `).join("");
+    }
+    renderCustomPanelExercises();
+  }
+
+  function addLandscapeBlockToCustom(idx) {
+    const active = getActiveRoutineObj();
+    const list = active.data && Array.isArray(active.data.exercises) ? active.data.exercises : [];
+    const srcEx = list[idx] || {
+      title: "4. Práctica creativa — Fondos / Paisajes",
+      meta: "30m (2x/sem)",
+      desc: "Marca línea de horizonte y 1 o 2 puntos de fuga; encaja edificios, calles o habitaciones como cajas simples antes de detallar.",
+      url: ""
+    };
+
+    let targetKey = active.type === "custom" ? active.key : Object.keys(customRoutines)[0];
+    if (!targetKey) {
+      targetKey = `r_${Date.now()}`;
+      customRoutines[targetKey] = { name: "Mi Rutina Extendida", exercises: [] };
+    }
+
+    customRoutines[targetKey].exercises = customRoutines[targetKey].exercises || [];
+    customRoutines[targetKey].exercises.push({
+      title: srcEx.title,
+      meta: srcEx.meta || "30m",
+      desc: srcEx.desc || "Práctica de fondos y paisajes.",
+      url: srcEx.url || ""
+    });
+
+    safeStorageSet("animeCustomRoutines", customRoutines);
+    populateRoutineSelector(`custom:${targetKey}`);
+    showToast(`Paisajes agregado a "${customRoutines[targetKey].name}"`);
+  }
+
+  function toggleCustomPanel() {
+    const p = document.getElementById("customRoutinePanel");
+    const show = p.style.display === "none";
+    p.style.display = show ? "block" : "none";
+    const active = getActiveRoutineObj();
+    document.getElementById("customRoutineName").value = active.type === "custom" ? active.data.name : "";
+    renderCustomPanelExercises();
+  }
+
+  function saveCustomRoutineMeta() {
+    const name = document.getElementById("customRoutineName").value.trim();
+    if (!name) return;
+    const active = getActiveRoutineObj();
+    const key = active.type === "custom" ? active.key : `r_${Date.now()}`;
+    const existing = customRoutines[key] || { name, exercises: [] };
+    customRoutines[key] = { ...existing, name };
+    safeStorageSet("animeCustomRoutines", customRoutines);
+    populateRoutineSelector(`custom:${key}`);
+    showToast("Rutina guardada");
+  }
+
+  function addCustomExercise() {
+    const title = document.getElementById("customExTitle").value.trim();
+    const meta = document.getElementById("customExMeta").value.trim() || "10m";
+    const urlRaw = document.getElementById("customExUrl").value.trim();
+    const url = isValidHttpUrl(urlRaw) ? urlRaw : "";
+    if (!title) return;
+    const active = getActiveRoutineObj();
+    let key = active.key;
+    if (active.type !== "custom") {
+      key = `r_${Date.now()}`;
+      const name = document.getElementById("customRoutineName").value.trim() || "Mi Rutina";
+      customRoutines[key] = { name, exercises: [] };
+    }
+    customRoutines[key].exercises.push({ title, meta, desc: "Ejercicio personalizado", url });
+    safeStorageSet("animeCustomRoutines", customRoutines);
+    document.getElementById("customExTitle").value = "";
+    document.getElementById("customExUrl").value = "";
+    populateRoutineSelector(`custom:${key}`);
+  }
+
+  function renderCustomPanelExercises() {
+    const wrap = document.getElementById("customExercisesList");
+    if (!wrap) return;
+    const active = getActiveRoutineObj();
+    if (active.type !== "custom") {
+      wrap.innerHTML = `<div class="subtitle" style="margin-top:6px;">Selecciona o crea una rutina personalizada para editar ejercicios.</div>`;
+      return;
+    }
+    const exs = active.data.exercises || [];
+    wrap.innerHTML = exs.map((ex, i) => `
+      <div class="custom-ex-item">
+        <span>${escapeHtml(ex.title)} (${escapeHtml(ex.meta || "")})</span>
+        <button type="button" class="chip-del" onclick="removeCustomExercise('${escapeHtml(active.key)}', ${i})">×</button>
+      </div>
+    `).join("");
+  }
+
+  function removeCustomExercise(key, idx) {
+    if (!customRoutines[key] || !Array.isArray(customRoutines[key].exercises)) return;
+    customRoutines[key].exercises.splice(idx, 1);
+    safeStorageSet("animeCustomRoutines", customRoutines);
+    populateRoutineSelector(`custom:${key}`);
+    showToast("Bloque eliminado");
+  }
+
+  function deleteActiveCustomRoutine() {
+    const active = getActiveRoutineObj();
+    if (active.type !== "custom" || !customRoutines[active.key]) return;
+    delete customRoutines[active.key];
+    safeStorageSet("animeCustomRoutines", customRoutines);
+    populateRoutineSelector(TOPIC_PRESETS[getActiveProfileTopic()].defaultRoutineId);
+    showToast("Rutina personalizada eliminada");
+  }
+
+  function extractYouTubeInfo(rawUrl) {
+    try {
+      const u = new URL(String(rawUrl || "").trim());
+      const host = u.hostname.replace(/^www\./, "").toLowerCase();
+      let videoId = "";
+      let listId = u.searchParams.get("list") || "";
+      if (host === "youtu.be") {
+        videoId = u.pathname.replace(/^\/+/, "").split("/")[0] || "";
+      } else if (host.endsWith("youtube.com")) {
+        if (u.pathname === "/watch") {
+          videoId = u.searchParams.get("v") || "";
+        } else if (u.pathname.startsWith("/shorts/") || u.pathname.startsWith("/embed/")) {
+          videoId = u.pathname.split("/")[2] || "";
+        }
+      }
+      if (!videoId && !listId) return null;
+      return { videoId, listId, url: u.toString() };
+    } catch {
+      return null;
+    }
+  }
+
+  function extractAllYouTubeUrls(text) {
+    const matches = String(text || "").match(/https?:\/\/[^\s<>"')]+/g) || [];
+    const seen = new Set();
+    const out = [];
+    matches.forEach(raw => {
+      const info = extractYouTubeInfo(raw);
+      if (!info) return;
+      const sig = `${info.videoId}|${info.listId}`;
+      if (seen.has(sig)) return;
+      seen.add(sig);
+      out.push(info);
+    });
+    return out;
+  }
+
+  function toggleShuffleMusic() {
+    musicState.shuffle = !musicState.shuffle;
+    saveMusicState();
+    renderMusicPlayer();
+    showToast(musicState.shuffle ? "Aleatorio activado" : "Aleatorio desactivado");
+  }
+
+  function shuffleQueueNow() {
+    if (musicQueue.length < 2) return;
+    for (let i = musicQueue.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [musicQueue[i], musicQueue[j]] = [musicQueue[j], musicQueue[i]];
+    }
+    musicState.currentIdx = 0;
+    saveMusicState();
+    renderMusicPlayer();
+    showToast("Cola mezclada");
+  }
+
+  // Reproductor de música descargada (local) + Cronómetro ajustable
+  let musicQueue = [];
+  let musicState = {
+    currentIdx: -1,
+    isPlaying: false,
+    shuffle: false,
+    drawerOpen: false,
+    focusMinutes: 25,
+    focusSeconds: 0,
+    focusRemainingSec: 25 * 60,
+    focusRunning: false
+  };
+
+  let appSettings = {
+    alarmVolume: 0.7,
+    alarmSound: "chime",
+    defaultMinutes: 25,
+    defaultSeconds: 0,
+    autoResetTimer: false,
+    zenOnStart: false
+  };
+
+  let focusIntervalId = null;
+  let audioCtxInstance = null;
+  let ambientNode = null;
+  let ambientGain = null;
+  let ambientActive = false;
+  let ambientType = "brown";
+
+  function loadAppSettings() {
+    const saved = safeStorageGet("animeAppSettings", null);
+    if (saved && typeof saved === "object") {
+      appSettings = { ...appSettings, ...saved };
+    }
+    syncSettingsUI();
+  }
+
+  function syncSettingsUI() {
+    const vol = document.getElementById("cfgAlarmVolume");
+    const snd = document.getElementById("cfgAlarmSound");
+    const dm = document.getElementById("cfgDefaultMins");
+    const ds = document.getElementById("cfgDefaultSecs");
+    const ar = document.getElementById("cfgAutoReset");
+    const zs = document.getElementById("cfgZenDefault");
+    if (vol) vol.value = String(appSettings.alarmVolume);
+    if (snd) snd.value = appSettings.alarmSound || "chime";
+    if (dm) dm.value = String(appSettings.defaultMinutes ?? 25);
+    if (ds) ds.value = String(appSettings.defaultSeconds ?? 0);
+    if (ar) ar.checked = !!appSettings.autoResetTimer;
+    if (zs) zs.checked = !!appSettings.zenOnStart;
+  }
+
+  function openSettingsModal() {
+    syncSettingsUI();
+    const bd = document.getElementById("settingsModalBackdrop");
+    if (bd) bd.classList.add("open");
+  }
+
+  function closeSettingsModal() {
+    const bd = document.getElementById("settingsModalBackdrop");
+    if (bd) bd.classList.remove("open");
+  }
+
+  function updateAppSettings() {
+    const vol = document.getElementById("cfgAlarmVolume");
+    const snd = document.getElementById("cfgAlarmSound");
+    const dm = document.getElementById("cfgDefaultMins");
+    const ds = document.getElementById("cfgDefaultSecs");
+    const ar = document.getElementById("cfgAutoReset");
+    const zs = document.getElementById("cfgZenDefault");
+
+    appSettings.alarmVolume = Math.max(0, Math.min(1, Number(vol ? vol.value : 0.7) || 0));
+    appSettings.alarmSound = snd ? snd.value : "chime";
+    appSettings.defaultMinutes = Math.max(0, Math.min(360, parseInt(dm ? dm.value : 25, 10) || 0));
+    appSettings.defaultSeconds = Math.max(0, Math.min(59, parseInt(ds ? ds.value : 0, 10) || 0));
+    appSettings.autoResetTimer = !!(ar && ar.checked);
+    appSettings.zenOnStart = !!(zs && zs.checked);
+
+    safeStorageSet("animeAppSettings", appSettings);
+    showToast("Configuración guardada");
+  }
+
+  function clearSavedJarvisNotes() {
+    jarvisNotes = [];
+    saveJarvisNotesStore();
+    showToast("Notas guardadas eliminadas");
+  }
+
+  function ensureAudioContext() {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!audioCtxInstance) {
+      audioCtxInstance = new Ctx();
+    }
+    if (audioCtxInstance.state === "suspended") {
+      audioCtxInstance.resume().catch(() => {});
+    }
+    return audioCtxInstance;
+  }
+
+  function createNoiseBuffer(ctx, type) {
+    const length = ctx.sampleRate * 3;
+    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    let lastOut = 0;
+    let b0 = 0, b1 = 0, b2 = 0;
+
+    for (let i = 0; i < length; i++) {
+      const white = Math.random() * 2 - 1;
+      if (type === "brown") {
+        data[i] = (lastOut + 0.02 * white) / 1.02;
+        lastOut = data[i];
+        data[i] *= 2.4;
+      } else if (type === "pink") {
+        b0 = 0.99765 * b0 + white * 0.099046;
+        b1 = 0.96300 * b1 + white * 0.2965164;
+        b2 = 0.57000 * b2 + white * 1.0526913;
+        data[i] = (b0 + b1 + b2 + white * 0.1848) * 0.08;
+      } else {
+        // Lluvia: ruido filtrado suave con ligeras gotas
+        const drop = Math.random() > 0.997 ? (Math.random() * 2 - 1) * 0.6 : 0;
+        data[i] = ((lastOut + 0.08 * white) / 1.08) * 0.55 + drop;
+        lastOut = data[i];
+      }
+    }
+    return buffer;
+  }
+
+  function startAmbientNoise() {
+    const ctx = ensureAudioContext();
+    if (!ctx) return;
+    stopAmbientNoise();
+    const src = ctx.createBufferSource();
+    src.buffer = createNoiseBuffer(ctx, ambientType);
+    src.loop = true;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = ambientType === "rain" ? "bandpass" : "lowpass";
+    filter.frequency.value = ambientType === "rain" ? 1200 : 900;
+
+    const gain = ctx.createGain();
+    const slider = document.getElementById("ambientVolumeSlider");
+    gain.gain.value = Number(slider ? slider.value : 0.25) * 0.35;
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    src.start();
+
+    ambientNode = src;
+    ambientGain = gain;
+    ambientActive = true;
+    const btn = document.getElementById("ambientBtn");
+    if (btn) btn.classList.add("active-toggle");
+  }
+
+  function stopAmbientNoise() {
+    if (ambientNode) {
+      try { ambientNode.stop(); ambientNode.disconnect(); } catch {}
+      ambientNode = null;
+    }
+    ambientGain = null;
+    ambientActive = false;
+    const btn = document.getElementById("ambientBtn");
+    if (btn) btn.classList.remove("active-toggle");
+  }
+
+  function toggleAmbientNoise() {
+    if (ambientActive) {
+      stopAmbientNoise();
+      showToast("Ruido ambiental pausado");
+    } else {
+      startAmbientNoise();
+      showToast(`Ruido ambiental (${ambientType}) activo`);
+    }
+  }
+
+  function changeAmbientType(type) {
+    ambientType = type || "brown";
+    if (ambientActive) startAmbientNoise();
+  }
+
+  function setAmbientVolume(val) {
+    const v = Math.max(0, Math.min(1, Number(val) || 0));
+    if (ambientGain && audioCtxInstance) {
+      ambientGain.gain.setTargetAtTime(v * 0.35, audioCtxInstance.currentTime, 0.05);
+    }
+  }
+
+  function playFocusChime() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtxInstance) audioCtxInstance = new Ctx();
+      if (audioCtxInstance.state === "suspended") {
+        audioCtxInstance.resume().catch(() => {});
+      }
+      const vol = Math.max(0.02, Math.min(1, Number(appSettings.alarmVolume ?? 0.7)));
+      const mode = appSettings.alarmSound || "chime";
+      const now = audioCtxInstance.currentTime;
+
+      const pattern = mode === "pulse"
+        ? [
+            { f: 880, t: 0, d: 0.22, type: "triangle" },
+            { f: 880, t: 0.3, d: 0.22, type: "triangle" },
+            { f: 1046.5, t: 0.6, d: 0.35, type: "triangle" },
+            { f: 880, t: 1.05, d: 0.25, type: "triangle" },
+            { f: 1046.5, t: 1.38, d: 0.45, type: "triangle" }
+          ]
+        : mode === "arcade"
+          ? [
+              { f: 587.33, t: 0, d: 0.16, type: "square" },
+              { f: 783.99, t: 0.2, d: 0.16, type: "square" },
+              { f: 1046.5, t: 0.4, d: 0.24, type: "square" },
+              { f: 783.99, t: 0.75, d: 0.16, type: "square" },
+              { f: 1046.5, t: 0.98, d: 0.42, type: "square" }
+            ]
+          : [
+              { f: 523.25, t: 0, d: 0.32, type: "sine" },
+              { f: 659.25, t: 0.24, d: 0.32, type: "sine" },
+              { f: 783.99, t: 0.48, d: 0.42, type: "sine" },
+              { f: 1046.5, t: 0.85, d: 0.55, type: "triangle" },
+              { f: 783.99, t: 1.35, d: 0.5, type: "sine" }
+            ];
+
+      pattern.forEach(step => {
+        const osc = audioCtxInstance.createOscillator();
+        const gain = audioCtxInstance.createGain();
+        osc.type = step.type;
+        const peak = step.type === "square" ? vol * 0.12 : vol * 0.26;
+        osc.frequency.setValueAtTime(step.f, now + step.t);
+        gain.gain.setValueAtTime(0.0001, now + step.t);
+        gain.gain.exponentialRampToValueAtTime(peak, now + step.t + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + step.t + step.d);
+        osc.connect(gain);
+        gain.connect(audioCtxInstance.destination);
+        osc.start(now + step.t);
+        osc.stop(now + step.t + step.d + 0.04);
+      });
+    } catch {}
+  }
+
+  function formatTimerSec(sec) {
+    const safe = Math.max(0, Math.floor(sec));
+    const hrs = Math.floor(safe / 3600);
+    const mins = Math.floor((safe % 3600) / 60);
+    const secs = safe % 60;
+    if (hrs > 0) {
+      return `${hrs}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+    return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  }
+
+  function renderFocusTimer() {
+    const disp = document.getElementById("focusTimerDisplay");
+    const btn = document.getElementById("focusStartBtn");
+    const minInp = document.getElementById("focusMinutesInput");
+    const secInp = document.getElementById("focusSecondsInput");
+    if (disp) disp.textContent = formatTimerSec(musicState.focusRemainingSec);
+    if (btn) btn.textContent = musicState.focusRunning ? "⏸" : "▶";
+    if (minInp && document.activeElement !== minInp) minInp.value = String(musicState.focusMinutes ?? 25);
+    if (secInp && document.activeElement !== secInp) secInp.value = String(musicState.focusSeconds ?? 0);
+  }
+
+  function stopFocusInterval() {
+    if (focusIntervalId) {
+      clearInterval(focusIntervalId);
+      focusIntervalId = null;
+    }
+  }
+
+  function startFocusInterval() {
+    stopFocusInterval();
+    focusIntervalId = setInterval(() => {
+      if (!musicState.focusRunning) return;
+      if (musicState.focusRemainingSec > 1) {
+        musicState.focusRemainingSec -= 1;
+        renderFocusTimer();
+      } else {
+        musicState.focusRemainingSec = 0;
+        musicState.focusRunning = false;
+        stopFocusInterval();
+        playFocusChime();
+        showToast("¡Tiempo de bloque completado!");
+        if (appSettings.autoResetTimer) {
+          const total = Math.max(1, (musicState.focusMinutes || 0) * 60 + (musicState.focusSeconds || 0));
+          musicState.focusRemainingSec = total;
+        }
+        renderFocusTimer();
+      }
+    }, 1000);
+  }
+
+  function setFocusDuration(mins, secs = 0) {
+    const m = Math.max(0, Math.min(360, parseInt(mins, 10) || 0));
+    const s = Math.max(0, Math.min(59, parseInt(secs, 10) || 0));
+    const total = Math.max(1, m * 60 + s);
+    musicState.focusRunning = false;
+    stopFocusInterval();
+    musicState.focusMinutes = Math.floor(total / 60);
+    musicState.focusSeconds = total % 60;
+    musicState.focusRemainingSec = total;
+    saveMusicState();
+    renderFocusTimer();
+  }
+
+  function setFocusMinutes(mins) {
+    setFocusDuration(mins, musicState.focusSeconds || 0);
+  }
+
+  function toggleFocusTimer() {
+    if (musicState.focusRunning) {
+      musicState.focusRunning = false;
+      stopFocusInterval();
+      saveMusicState();
+      renderFocusTimer();
+      return;
+    }
+    if (musicState.focusRemainingSec <= 0) {
+      const total = Math.max(1, (musicState.focusMinutes || 0) * 60 + (musicState.focusSeconds || 0));
+      musicState.focusRemainingSec = total;
+    }
+    musicState.focusRunning = true;
+    startFocusInterval();
+    saveMusicState();
+    renderFocusTimer();
+  }
+
+  function resetFocusTimer() {
+    musicState.focusRunning = false;
+    stopFocusInterval();
+    const total = Math.max(1, (musicState.focusMinutes || 0) * 60 + (musicState.focusSeconds || 0));
+    musicState.focusRemainingSec = total;
+    saveMusicState();
+    renderFocusTimer();
+  }
+
+  function saveMusicState() {
+    safeStorageSet("animeMusicState", {
+      currentIdx: musicState.currentIdx,
+      shuffle: !!musicState.shuffle,
+      drawerOpen: !!musicState.drawerOpen,
+      focusMinutes: musicState.focusMinutes ?? 25,
+      focusSeconds: musicState.focusSeconds ?? 0,
+      focusRemainingSec: musicState.focusRemainingSec ?? 25 * 60
+    });
+  }
+
+  function toggleMusicDrawer() {
+    musicState.drawerOpen = !musicState.drawerOpen;
+    saveMusicState();
+    renderMusicPlayer();
+  }
+
+  function handleLocalAudioUpload(ev) {
+    const files = Array.from((ev.target && ev.target.files) || []);
+    if (ev.target) ev.target.value = "";
+    if (!files.length) return;
+    files.forEach(file => {
+      const url = URL.createObjectURL(file);
+      musicQueue.push({
+        title: file.name.replace(/\.[^/.]+$/, ""),
+        url
+      });
+    });
+    if (musicState.currentIdx === -1) musicState.currentIdx = 0;
+    musicState.drawerOpen = true;
+    saveMusicState();
+    renderMusicPlayer();
+    playTrackIndex(musicState.currentIdx, true);
+    showToast(`${files.length} pista(s) cargada(s)`);
+  }
+
+  function playTrackIndex(idx, autoplay = true) {
+    if (!musicQueue.length) return;
+    musicState.currentIdx = ((idx % musicQueue.length) + musicQueue.length) % musicQueue.length;
+    musicState.isPlaying = autoplay;
+    musicState.drawerOpen = true;
+    saveMusicState();
+    renderMusicPlayer();
+    const audioEl = document.getElementById("localAudioElement");
+    const track = musicQueue[musicState.currentIdx];
+    if (audioEl && track) {
+      if (audioEl.src !== track.url) audioEl.src = track.url;
+      if (autoplay) audioEl.play().catch(() => {});
+    }
+  }
+
+  function togglePlayMusic() {
+    const audioEl = document.getElementById("localAudioElement");
+    if (!musicQueue.length) {
+      musicState.drawerOpen = true;
+      renderMusicPlayer();
+      showToast("Sube un MP3/WAV/OGG para reproducir");
+      return;
+    }
+    if (musicState.currentIdx === -1) {
+      playTrackIndex(0, true);
+      return;
+    }
+    if (audioEl) {
+      if (audioEl.paused) {
+        audioEl.play().catch(() => {});
+        musicState.isPlaying = true;
+      } else {
+        audioEl.pause();
+        musicState.isPlaying = false;
+      }
+    }
+    renderMusicPlayer();
+  }
+
+  function nextTrack() {
+    if (!musicQueue.length) return;
+    playTrackIndex(musicState.currentIdx + 1, true);
+  }
+
+  function prevTrack() {
+    if (!musicQueue.length) return;
+    playTrackIndex(musicState.currentIdx - 1, true);
+  }
+
+  function removeTrack(idx) {
+    const removed = musicQueue[idx];
+    if (removed && removed.url && removed.url.startsWith("blob:")) {
+      try { URL.revokeObjectURL(removed.url); } catch {}
+    }
+    musicQueue.splice(idx, 1);
+    if (musicState.currentIdx >= musicQueue.length) {
+      musicState.currentIdx = musicQueue.length - 1;
+    }
+    saveMusicState();
+    renderMusicPlayer();
+  }
+
+  function renderMusicPlayer() {
+    renderFocusTimer();
+    const drawer = document.getElementById("musicDrawer");
+    if (drawer) drawer.classList.toggle("open", !!musicState.drawerOpen);
+
+    const playBtn = document.getElementById("musicPlayBtn");
+    const audioEl = document.getElementById("localAudioElement");
+    const isActuallyPlaying = !!(audioEl && !audioEl.paused);
+    if (playBtn) playBtn.textContent = isActuallyPlaying ? "🎵 ⏸" : "🎵 ▶";
+
+    const track = musicQueue[musicState.currentIdx];
+    const titleEl = document.getElementById("musicNowTitle");
+    if (titleEl) {
+      titleEl.textContent = track ? `🎧 ${track.title}` : "Audio local: sin pista cargada";
+    }
+    if (audioEl && track && audioEl.getAttribute("data-track-url") !== track.url) {
+      audioEl.setAttribute("data-track-url", track.url);
+      audioEl.src = track.url;
+      audioEl.onended = () => nextTrack();
+      audioEl.onplay = () => { musicState.isPlaying = true; renderMusicPlayer(); };
+      audioEl.onpause = () => { musicState.isPlaying = false; renderMusicPlayer(); };
+    } else if (audioEl && !track) {
+      audioEl.removeAttribute("data-track-url");
+      audioEl.removeAttribute("src");
+    }
+
+    const qList = document.getElementById("musicQueueList");
+    if (!qList) return;
+    if (!musicQueue.length) {
+      qList.innerHTML = `<div class="subtitle">Sube tus canciones descargadas (.mp3, .wav, .ogg) para escucharlas aquí sin errores de embed.</div>`;
+    } else {
+      qList.innerHTML = musicQueue.map((t, i) => `
+        <div class="music-track ${i === musicState.currentIdx ? "active" : ""}">
+          <span class="music-track-title" onclick="playTrackIndex(${i}, true)">${escapeHtml(t.title)}</span>
+          <button type="button" class="chip-del" onclick="removeTrack(${i})">×</button>
+        </div>
+      `).join("");
+    }
+  }
+
+  // Workspace y sesiones J.A.R.V.I.S.
+  let jarvisSessions = [];
+  let activeJarvisSessionId = "";
+  let jarvisHistory = [];
+  let jarvisPendingImage = null;
+  let jarvisIsLoading = false;
+  let workspaceMode = "all";
+  let sidebarCollapsed = false;
+  let toastTimer = null;
+
+  function setWorkspaceMode(mode) {
+    workspaceMode = ["all", "calendar", "routines", "jarvis", "zen"].includes(mode) ? mode : "all";
+    const shell = document.getElementById("appShell");
+    if (shell) {
+      shell.classList.remove("mode-all", "mode-calendar", "mode-routines", "mode-jarvis", "mode-zen");
+      shell.classList.add(`mode-${workspaceMode}`);
+    }
+    ["navAll", "navCalendar", "navRoutines", "navJarvis", "navZen"].forEach(id => {
+      const btn = document.getElementById(id);
+      if (btn) btn.classList.remove("active");
+    });
+    const map = { all: "navAll", calendar: "navCalendar", routines: "navRoutines", jarvis: "navJarvis", zen: "navZen" };
+    const activeBtn = document.getElementById(map[workspaceMode]);
+    if (activeBtn) activeBtn.classList.add("active");
+    const zenBtn = document.getElementById("zenQuickBtn");
+    if (zenBtn) zenBtn.classList.toggle("active-toggle", workspaceMode === "zen");
+    safeStorageSet("animeWorkspaceMode", workspaceMode);
+  }
+
+  function toggleZenMode() {
+    setWorkspaceMode(workspaceMode === "zen" ? "all" : "zen");
+  }
+
+  function formatKey(date) {
+    const d = date instanceof Date ? date : new Date(date);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function toggleSidebarCollapse() {
+    sidebarCollapsed = !sidebarCollapsed;
+    const shell = document.getElementById("appShell");
+    if (shell) shell.classList.toggle("sidebar-collapsed", sidebarCollapsed);
+    safeStorageSet("animeSidebarCollapsed", sidebarCollapsed);
+  }
+
+  function saveJarvisSessions() {
+    const current = jarvisSessions.find(s => s.id === activeJarvisSessionId);
+    if (current) {
+      current.history = jarvisHistory.slice();
+      const container = document.getElementById("jarvisMessages");
+      if (container) current.html = container.innerHTML;
+    }
+    safeStorageSet("animeJarvisSessions", jarvisSessions);
+    safeStorageSet("animeActiveJarvisSessionId", activeJarvisSessionId);
+    persistProfilesStore();
+  }
+
+  function renderJarvisSessionList() {
+    const listEl = document.getElementById("jarvisSessionList");
+    if (!listEl) return;
+    listEl.innerHTML = jarvisSessions.map(s => {
+      const isActive = s.id === activeJarvisSessionId;
+      return `
+        <div class="rail-chat-item ${isActive ? "active" : ""}" onclick="switchJarvisSession('${escapeHtml(s.id)}')">
+          <span class="rail-chat-title">💬 ${escapeHtml(s.title || "Nuevo chat")}</span>
+          ${jarvisSessions.length > 1 ? `<button type="button" class="rail-chat-del" title="Eliminar chat" onclick="event.stopPropagation(); deleteJarvisSession('${escapeHtml(s.id)}')">×</button>` : ""}
+        </div>
+      `;
+    }).join("");
+  }
+
+  function createNewJarvisSession() {
+    saveJarvisSessions();
+    const id = `chat_${Date.now()}`;
+    const session = { id, title: `Chat ${jarvisSessions.length + 1}`, history: [], html: "" };
+    jarvisSessions.unshift(session);
+    activeJarvisSessionId = id;
+    jarvisHistory = [];
+    removeJarvisImage();
+    const container = document.getElementById("jarvisMessages");
+    if (container) container.innerHTML = "";
+    appendJarvisBubble(
+      "assistant",
+      "Nuevo cuaderno listo, señor. Pregunte sobre dibujo, enlaces, rutinas con confirmación o música de YouTube."
+    );
+    saveJarvisSessions();
+    renderJarvisSessionList();
+  }
+
+  function switchJarvisSession(id) {
+    if (id === activeJarvisSessionId) return;
+    saveJarvisSessions();
+    const session = jarvisSessions.find(s => s.id === id);
+    if (!session) return;
+    activeJarvisSessionId = session.id;
+    jarvisHistory = Array.isArray(session.history) ? session.history.slice() : [];
+    removeJarvisImage();
+    const container = document.getElementById("jarvisMessages");
+    if (container) {
+      if (session.html) {
+        container.innerHTML = session.html;
+        container.scrollTop = container.scrollHeight;
+      } else {
+        container.innerHTML = "";
+        appendJarvisBubble(
+          "assistant",
+          "A sus órdenes, señor. Puedo revisar fotos de sus dibujos, buscar en sus rutinas y enlaces, proponer rutinas con confirmación o gestionar su cola de YouTube."
+        );
+      }
+    }
+    safeStorageSet("animeActiveJarvisSessionId", activeJarvisSessionId);
+    renderJarvisSessionList();
+  }
+
+  function deleteJarvisSession(id) {
+    if (jarvisSessions.length <= 1) return;
+    jarvisSessions = jarvisSessions.filter(s => s.id !== id);
+    if (activeJarvisSessionId === id) {
+      activeJarvisSessionId = jarvisSessions[0].id;
+      const s = jarvisSessions[0];
+      jarvisHistory = Array.isArray(s.history) ? s.history.slice() : [];
+      const container = document.getElementById("jarvisMessages");
+      if (container) container.innerHTML = s.html || "";
+    }
+    saveJarvisSessions();
+    renderJarvisSessionList();
+  }
+
+  function appendJarvisBubble(role, text, imgDataUrl, suggestedLinks = []) {
+    const container = document.getElementById("jarvisMessages");
+    if (!container) return;
+    const div = document.createElement("div");
+    div.className = `jarvis-msg ${role}`;
+    if (imgDataUrl) {
+      const img = document.createElement("img");
+      img.src = imgDataUrl;
+      div.appendChild(img);
+    }
+    if (text) {
+      const span = document.createElement("span");
+      span.textContent = text;
+      div.appendChild(span);
+    }
+    if (Array.isArray(suggestedLinks) && suggestedLinks.length) {
+      const wrap = document.createElement("div");
+      wrap.style.marginTop = "6px";
+      wrap.style.display = "flex";
+      wrap.style.flexWrap = "wrap";
+      wrap.style.gap = "5px";
+      suggestedLinks.forEach(lnk => {
+        if (!lnk || !isValidHttpUrl(lnk.url)) return;
+        const a = document.createElement("a");
+        a.href = lnk.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.className = "ref-link";
+        a.textContent = `${lnk.name || "Enlace"} ↗`;
+        wrap.appendChild(a);
+      });
+      div.appendChild(wrap);
+    }
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function showJarvisTyping(visible, text = "J.A.R.V.I.S. está procesando...") {
+    const container = document.getElementById("jarvisMessages");
+    let el = document.getElementById("jarvisTypingEl");
+    if (!visible) {
+      if (el) el.remove();
+      return;
+    }
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "jarvisTypingEl";
+      el.className = "jarvis-msg assistant";
+      container.appendChild(el);
+    }
+    el.textContent = text;
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function handleJarvisImageChange(ev) {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result || "");
+      const base64 = dataUrl.split(",")[1] || "";
+      jarvisPendingImage = { mimeType: file.type || "image/jpeg", base64, dataUrl, name: file.name };
+      document.getElementById("jarvisPreviewImg").src = dataUrl;
+      document.getElementById("jarvisPreviewName").textContent = file.name;
+      document.getElementById("jarvisPreviewBar").classList.add("active");
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function removeJarvisImage() {
+    jarvisPendingImage = null;
+    const input = document.getElementById("jarvisImageInput");
+    if (input) input.value = "";
+    const bar = document.getElementById("jarvisPreviewBar");
+    if (bar) bar.classList.remove("active");
+  }
+
+  function appendRoutineProposalCard(proposal) {
+    const container = document.getElementById("jarvisMessages");
+    if (!container || !proposal || !proposal.name) return;
+    const card = document.createElement("div");
+    card.className = "proposal-card";
+    const exs = Array.isArray(proposal.exercises) ? proposal.exercises : [];
+    const targetKey = proposal.targetKey && customRoutines[proposal.targetKey] ? proposal.targetKey : null;
+    const actionLabel = targetKey ? "Confirmar y actualizar rutina" : "Confirmar y guardar";
+    card.innerHTML = `
+      <div style="font-weight:800; color:#86efac;">📋 ${targetKey ? "Actualizar rutina" : "Propuesta de rutina"}: ${escapeHtml(proposal.name)}</div>
+      <div style="color:var(--muted); margin-top:4px;">${exs.length} ejercicio(s)</div>
+      <div class="proposal-actions">
+        <button type="button" class="confirm-btn">${actionLabel}</button>
+        <button type="button" class="secondary discard-btn">Descartar</button>
+      </div>
+    `;
+    card.querySelector(".confirm-btn").onclick = () => {
+      const key = targetKey || `r_${Date.now()}`;
+      customRoutines[key] = { name: proposal.name, exercises: exs };
+      safeStorageSet("animeCustomRoutines", customRoutines);
+      populateRoutineSelector(`custom:${key}`);
+      showToast(targetKey ? "Rutina actualizada" : "Rutina guardada");
+      card.remove();
+      saveJarvisSessions();
+    };
+    card.querySelector(".discard-btn").onclick = () => {
+      card.remove();
+      saveJarvisSessions();
+    };
+    container.appendChild(card);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function appendRoutineSuggestionsCard(userText) {
+    const container = document.getElementById("jarvisMessages");
+    if (!container) return;
+    const topic = getActiveProfileTopic();
+    const suggestions = topic === "fitness"
+      ? [
+          { name: "Torso / Pierna 60m", exercises: [{ title: "Sentadilla", meta: "4x8", desc: "Fuerza base.", url: "" }, { title: "Press Banca", meta: "4x8", desc: "Empuje principal.", url: "" }] },
+          { name: "Movilidad y Core", exercises: [{ title: "Plancha y rotaciones", meta: "3x45s", desc: "Estabilidad.", url: "" }] }
+        ]
+      : topic === "coding"
+        ? [
+            { name: "Sprint Frontend 45m", exercises: [{ title: "UI & estado", meta: "25m", desc: "Componentes limpios.", url: "" }, { title: "Tests & edge cases", meta: "20m", desc: "Validaciones.", url: "" }] },
+            { name: "Práctica de Algoritmos", exercises: [{ title: "Arrays / Grafos", meta: "35m", desc: "Resolver 2 retos.", url: "" }] }
+          ]
+        : [
+            { name: "Fondos y Perspectiva (45m)", exercises: [{ title: "Horizonte y 2 puntos de fuga", meta: "20m", desc: "Cajas de edificios y calles.", url: "" }, { title: "Iluminación de paisaje", meta: "25m", desc: "3 valores tonales.", url: "" }] },
+            { name: "Manos y Expresión Anime", exercises: [{ title: "Gestos de manos", meta: "20m", desc: "Bloques y dedos.", url: "" }, { title: "Expresiones faciales", meta: "20m", desc: "Cejas, ojos y boca.", url: "" }] },
+            { name: "Bloque Extra 6h (Fondo + Pose)", exercises: [{ title: "Sesión de paisajes", meta: "60m", desc: "Composición ambiental completa.", url: "" }, { title: "Figura dinámica", meta: "60m", desc: "Volúmenes 3D.", url: "" }] }
+          ];
+
+    const card = document.createElement("div");
+    card.className = "proposal-card";
+    card.innerHTML = `
+      <div style="font-weight:800; color:#86efac;">💡 Sugerencias de rutinas (${escapeHtml(TOPIC_PRESETS[topic].label)})</div>
+      <div class="suggestion-chips"></div>
+    `;
+    const chipsWrap = card.querySelector(".suggestion-chips");
+    suggestions.forEach(sug => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "suggestion-chip";
+      btn.textContent = `+ ${sug.name}`;
+      btn.onclick = () => {
+        appendRoutineProposalCard({ name: sug.name, targetKey: null, exercises: sug.exercises });
+        saveJarvisSessions();
+      };
+      chipsWrap.appendChild(btn);
+    });
+    container.appendChild(card);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function isRoutineRequestText(text) {
+    return /\b(rutina|rutinas|entreno|entrenamiento|ejercicio|ejercicios|bloque|bloques|paisaje|paisajes|fondo|fondos)\b/i.test(String(text || ""));
+  }
+
+  function appendProfileProposalCard(proposal) {
+    const container = document.getElementById("jarvisMessages");
+    if (!container || !proposal) return;
+    const action = String(proposal.action || "create").toLowerCase();
+    const name = String(proposal.name || "").trim();
+    const topic = TOPIC_PRESETS[proposal.topic] ? proposal.topic : "drawing";
+    const topicLabel = TOPIC_PRESETS[topic].label;
+
+    const card = document.createElement("div");
+    card.className = "proposal-card";
+    let heading = `👤 Nueva cuenta: ${escapeHtml(name || "Sin nombre")} (${escapeHtml(topicLabel)})`;
+    let btnText = "Confirmar y crear cuenta";
+    if (action === "switch") {
+      heading = `👤 Cambiar a cuenta: ${escapeHtml(name || proposal.id || "")}`;
+      btnText = "Confirmar cambio";
+    } else if (action === "topic") {
+      heading = `🏷️ Cambiar temática actual a: ${escapeHtml(topicLabel)}`;
+      btnText = "Confirmar temática";
+    }
+
+    card.innerHTML = `
+      <div style="font-weight:800; color:#86efac;">${heading}</div>
+      <div class="proposal-actions">
+        <button type="button" class="confirm-btn">${btnText}</button>
+        <button type="button" class="secondary discard-btn">Descartar</button>
+      </div>
+    `;
+
+    card.querySelector(".confirm-btn").onclick = () => {
+      if (action === "topic") {
+        changeActiveProfileTopic(topic);
+      } else if (action === "switch") {
+        const list = Object.values(profilesStore.profiles);
+        const target =
+          profilesStore.profiles[proposal.id] ||
+          list.find(p => p.name.toLowerCase() === name.toLowerCase());
+        if (!target) {
+          showToast("No encontré esa cuenta");
+          return;
+        }
+        switchProfile(target.id);
+      } else {
+        if (!name) {
+          showToast("Falta el nombre de la cuenta");
+          return;
+        }
+        saveJarvisSessions();
+        saveMusicState();
+        persistProfilesStore();
+        const id = `prof_${Date.now()}`;
+        profilesStore.profiles[id] = {
+          id,
+          name,
+          topic,
+          data: {
+            animeDiaryData: {},
+            animeCustomLinks: [],
+            animeCustomRoutines: {},
+            animeMusicQueue: [],
+            animeMusicState: { currentIdx: -1, isPlaying: false, shuffle: false, drawerOpen: false },
+            animeJarvisSessions: [],
+            animeActiveJarvisSessionId: "",
+            animeWorkspaceMode: "all"
+          }
+        };
+        profilesStore.activeId = id;
+        safeStorageSet("animeProfilesStore", profilesStore);
+        reloadWorkspaceFromActiveProfile();
+        showToast(`Cuenta "${name}" creada`);
+      }
+      card.remove();
+      saveJarvisSessions();
+    };
+
+    card.querySelector(".discard-btn").onclick = () => {
+      card.remove();
+      saveJarvisSessions();
+    };
+
+    container.appendChild(card);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function looksLikeImageUrl(url) {
+    if (!isValidHttpUrl(url)) return false;
+    const clean = String(url).split("?")[0].toLowerCase();
+    return /\.(png|jpe?g|webp|gif|avif|svg)$/.test(clean) || /googleusercontent|pbs\.twimg|i\.imgur|images\.unsplash|placehold\.co/.test(clean);
+  }
+
+  function extractImageUrlsFromText(text) {
+    const matches = String(text || "").match(/https?:\/\/[^\s<>"')]+/g) || [];
+    return [...new Set(matches.filter(looksLikeImageUrl))];
+  }
+
+  function applyProfileAvatarFromUrl(url, targetProfileId) {
+    return new Promise((resolve) => {
+      if (!isValidHttpUrl(url)) {
+        resolve(false);
+        return;
+      }
+      const id = targetProfileId || profilesStore.activeId;
+      const profile = profilesStore.profiles[id];
+      if (!profile) {
+        resolve(false);
+        return;
+      }
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      const timer = setTimeout(() => resolve(false), 6000);
+      img.onload = () => {
+        clearTimeout(timer);
+        try {
+          const canvas = document.createElement("canvas");
+          const size = 128;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          const minSide = Math.min(img.width, img.height) || 1;
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          profile.avatar = canvas.toDataURL("image/jpeg", 0.85);
+          safeStorageSet("animeProfilesStore", profilesStore);
+          renderProfileSelector();
+          resolve(true);
+        } catch {
+          // Si el servidor bloquea canvas por CORS, guardamos el enlace directo
+          profile.avatar = url;
+          safeStorageSet("animeProfilesStore", profilesStore);
+          renderProfileSelector();
+          resolve(true);
+        }
+      };
+      img.onerror = () => {
+        clearTimeout(timer);
+        resolve(false);
+      };
+      img.src = url;
+    });
+  }
+
+  function appendAvatarProposalCard(proposal) {
+    const container = document.getElementById("jarvisMessages");
+    if (!container || !proposal || !isValidHttpUrl(proposal.url)) return;
+    const targetId = proposal.profileId && profilesStore.profiles[proposal.profileId]
+      ? proposal.profileId
+      : profilesStore.activeId;
+    const targetProfile = profilesStore.profiles[targetId];
+    const targetName = targetProfile ? targetProfile.name : "cuenta actual";
+
+    const card = document.createElement("div");
+    card.className = "proposal-card";
+    card.innerHTML = `
+      <div style="font-weight:800; color:#86efac;">🖼️ Foto de perfil para "${escapeHtml(targetName)}"</div>
+      <div style="display:flex; align-items:center; gap:8px; margin-top:6px;">
+        <img src="${escapeHtml(proposal.url)}" alt="Vista previa avatar" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:1.5px solid var(--accent);" onerror="this.style.display='none'" />
+        <span style="font-size:0.72rem; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(proposal.url)}</span>
+      </div>
+      <div class="proposal-actions">
+        <button type="button" class="confirm-btn">Confirmar foto</button>
+        <button type="button" class="secondary discard-btn">Descartar</button>
+      </div>
+    `;
+
+    card.querySelector(".confirm-btn").onclick = async () => {
+      const ok = await applyProfileAvatarFromUrl(proposal.url, targetId);
+      if (ok) {
+        showToast("Foto de perfil actualizada desde enlace");
+        card.remove();
+        saveJarvisSessions();
+      } else {
+        showToast("No se pudo cargar esa imagen (revisa el enlace)");
+      }
+    };
+
+    card.querySelector(".discard-btn").onclick = () => {
+      card.remove();
+      saveJarvisSessions();
+    };
+
+    container.appendChild(card);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function appendMusicProposalCard(mp) {
+    const container = document.getElementById("jarvisMessages");
+    if (!container || !mp) return;
+    const info = extractYouTubeInfo(mp.url || "");
+    if (!info) return;
+    const card = document.createElement("div");
+    card.className = "proposal-card";
+    card.innerHTML = `
+      <div style="font-weight:800; color:#86efac;">🎵 ${escapeHtml(mp.title || "Pista de YouTube")}</div>
+      <div class="proposal-actions">
+        <button type="button" class="add-btn">+ Cola</button>
+        <button type="button" class="secondary play-btn">Reproducir</button>
+        <button type="button" class="secondary discard-btn">Descartar</button>
+      </div>
+    `;
+    const addTrack = (autoplay) => {
+      musicQueue.push({ title: mp.title || "Pista YT", ...info });
+      const idx = musicQueue.length - 1;
+      if (autoplay || musicState.currentIdx === -1) {
+        playTrackIndex(idx, autoplay);
+      } else {
+        saveMusicState();
+        renderMusicPlayer();
+      }
+      card.remove();
+      saveJarvisSessions();
+    };
+    card.querySelector(".add-btn").onclick = () => addTrack(false);
+    card.querySelector(".play-btn").onclick = () => addTrack(true);
+    card.querySelector(".discard-btn").onclick = () => { card.remove(); saveJarvisSessions(); };
+    container.appendChild(card);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function executeJarvisMusicCommand(cmd) {
+    const action = String(cmd.action || "").toLowerCase();
+    if (action === "next") nextTrack();
+    else if (action === "prev") prevTrack();
+    else if (action === "shuffle") shuffleQueueNow();
+    else if (action === "toggle_shuffle") toggleShuffleMusic();
+    else if (action === "play") { musicState.isPlaying = true; saveMusicState(); renderMusicPlayer(); }
+    else if (action === "pause") { musicState.isPlaying = false; saveMusicState(); renderMusicPlayer(); }
+  }
+
+  // Memoria de notas/rutinas guardadas por J.A.R.V.I.S. (siempre pide nombre antes de guardar)
+  let jarvisNotes = safeStorageGet("animeJarvisNotes", []);
+
+  function saveJarvisNotesStore() {
+    safeStorageSet("animeJarvisNotes", jarvisNotes);
+    persistProfilesStore();
+  }
+
+  function findJarvisNoteByQuery(queryText) {
+    const q = String(queryText || "").toLowerCase();
+    if (!jarvisNotes.length) return null;
+    const exact = jarvisNotes.find(n => q.includes(String(n.name || "").toLowerCase()));
+    if (exact) return exact;
+    const tokens = q.split(/[^a-z0-9áéíóúñ]+/i).filter(w => w.length >= 4 && !["dame", "guarda", "recuerda", "rutina", "nota", "luego", "mas", "tarde"].includes(w));
+    if (!tokens.length) return jarvisNotes[jarvisNotes.length - 1];
+    return jarvisNotes.find(n => tokens.some(tok => `${n.name} ${n.content}`.toLowerCase().includes(tok))) || null;
+  }
+
+  function appendNoteSaveProposalCard(proposal) {
+    const container = document.getElementById("jarvisMessages");
+    if (!container) return;
+    const suggestedName = String((proposal && proposal.name) || "").trim();
+    const content = String((proposal && proposal.content) || "").trim();
+    if (!content) return;
+
+    const card = document.createElement("div");
+    card.className = "proposal-card";
+    card.innerHTML = `
+      <div style="font-weight:800; color:#86efac;">💾 Guardar en memoria de J.A.R.V.I.S.</div>
+      <div style="font-size:0.72rem; color:var(--muted); margin-top:3px;">Escriba un nombre para identificarlo después:</div>
+      <input type="text" class="note-name-input" value="${escapeHtml(suggestedName)}" placeholder="Ej: Rutina pierna, Ideas anime..." style="margin-top:6px; padding:6px 8px; font-size:0.76rem;" />
+      <div style="font-size:0.72rem; color:#cbd5e1; margin-top:6px; max-height:68px; overflow-y:auto; white-space:pre-wrap;">${escapeHtml(content)}</div>
+      <div class="proposal-actions">
+        <button type="button" class="confirm-btn">Confirmar y guardar</button>
+        <button type="button" class="secondary discard-btn">Descartar</button>
+      </div>
+    `;
+
+    const nameInput = card.querySelector(".note-name-input");
+    card.querySelector(".confirm-btn").onclick = () => {
+      const finalName = (nameInput ? nameInput.value : "").trim();
+      if (!finalName) {
+        showToast("Escriba un nombre antes de guardar");
+        if (nameInput) nameInput.focus();
+        return;
+      }
+      const existingIdx = jarvisNotes.findIndex(n => n.name.toLowerCase() === finalName.toLowerCase());
+      const item = { id: `note_${Date.now()}`, name: finalName, content, updatedAt: new Date().toISOString() };
+      if (existingIdx >= 0) jarvisNotes[existingIdx] = item;
+      else jarvisNotes.push(item);
+      saveJarvisNotesStore();
+      appendJarvisBubble("assistant", `Guardado en memoria como "${finalName}", señor.`);
+      card.remove();
+      saveJarvisSessions();
+    };
+
+    card.querySelector(".discard-btn").onclick = () => {
+      card.remove();
+      saveJarvisSessions();
+    };
+
+    container.appendChild(card);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function parseJarvisSpecialBlocks(rawText) {
+    let cleanText = String(rawText || "");
+    let proposal = null;
+    let profileProposal = null;
+    let avatarProposal = null;
+    let noteProposal = null;
+    const suggestedLinks = [];
+    const musicProposals = [];
+    let musicCommand = null;
+
+    const rMatch = cleanText.match(/\[ROUTINE_PROPOSAL\]([\s\S]*?)\[\/ROUTINE_PROPOSAL\]/);
+    if (rMatch) {
+      try { proposal = JSON.parse(rMatch[1].trim()); } catch {}
+      cleanText = cleanText.replace(rMatch[0], "").trim();
+    }
+
+    const pMatch = cleanText.match(/\[PROFILE_PROPOSAL\]([\s\S]*?)\[\/PROFILE_PROPOSAL\]/);
+    if (pMatch) {
+      try { profileProposal = JSON.parse(pMatch[1].trim()); } catch {}
+      cleanText = cleanText.replace(pMatch[0], "").trim();
+    }
+
+    const aMatch = cleanText.match(/\[AVATAR_PROPOSAL\]([\s\S]*?)\[\/AVATAR_PROPOSAL\]/);
+    if (aMatch) {
+      try { avatarProposal = JSON.parse(aMatch[1].trim()); } catch {}
+      cleanText = cleanText.replace(aMatch[0], "").trim();
+    }
+
+    const nMatch = cleanText.match(/\[NOTE_PROPOSAL\]([\s\S]*?)\[\/NOTE_PROPOSAL\]/);
+    if (nMatch) {
+      try { noteProposal = JSON.parse(nMatch[1].trim()); } catch {}
+      cleanText = cleanText.replace(nMatch[0], "").trim();
+    }
+
+    const lMatch = cleanText.match(/\[LINKS\]([\s\S]*?)\[\/LINKS\]/);
+    if (lMatch) {
+      try {
+        const parsedLinks = JSON.parse(lMatch[1].trim());
+        if (Array.isArray(parsedLinks)) {
+          parsedLinks.forEach(lnk => {
+            if (lnk && isValidHttpUrl(lnk.url)) suggestedLinks.push(lnk);
+          });
+        }
+      } catch {}
+      cleanText = cleanText.replace(lMatch[0], "").trim();
+    }
+
+    const mMatch = cleanText.match(/\[MUSIC_PROPOSAL\]([\s\S]*?)\[\/MUSIC_PROPOSAL\]/);
+    if (mMatch) {
+      try {
+        const mp = JSON.parse(mMatch[1].trim());
+        if (mp && mp.url) musicProposals.push(mp);
+      } catch {}
+      cleanText = cleanText.replace(mMatch[0], "").trim();
+    }
+
+    const cMatch = cleanText.match(/\[MUSIC_CMD\]([\s\S]*?)\[\/MUSIC_CMD\]/);
+    if (cMatch) {
+      try {
+        musicCommand = JSON.parse(cMatch[1].trim());
+      } catch {}
+      cleanText = cleanText.replace(cMatch[0], "").trim();
+    }
+
+    return { cleanText, proposal, profileProposal, avatarProposal, noteProposal, suggestedLinks, musicProposals, musicCommand };
+  }
+
+  function extractJarvisScore(text, hasImage) {
+    const match = String(text || "").match(/(?:puntaje|puntuaci[oó]n|nota|calificaci[oó]n)\s*[:\-]?\s*(\d{1,2}(?:[.,]\d)?)\s*\/\s*10/i);
+    if (match) {
+      const val = Math.max(0, Math.min(10, parseFloat(match[1].replace(",", "."))));
+      return Number.isNaN(val) ? null : val;
+    }
+    return hasImage ? null : null;
+  }
+
+  function buildLocalJarvisFallback(userText) {
+    const t = String(userText || "").toLowerCase();
+
+    if (/\b(dame|muestra|devuelve|repite|trae|recu[eé]rdame)\b.*\b(rutina|nota|guardad[oa]|memoria)\b/.test(t)) {
+      const found = findJarvisNoteByQuery(userText);
+      if (found) {
+        return {
+          cleanText: `Aquí tiene "${found.name}" de su memoria:\n\n${found.content}`
+        };
+      }
+      return {
+        cleanText: "No encontré ninguna nota o rutina guardada con ese nombre en su memoria."
+      };
+    }
+
+    if (/\b(guarda|guardar|anota|recuerda|memoriza)\b/.test(t)) {
+      const lastModel = [...jarvisHistory].reverse().find(m => m.role === "model");
+      const lastText = lastModel && lastModel.parts && lastModel.parts[0] ? lastModel.parts[0].text : userText;
+      return {
+        cleanText: "Antes de guardarlo, indíqueme un nombre en la tarjeta de confirmación.",
+        noteProposal: { name: "", content: String(lastText || userText).slice(0, 1200) }
+      };
+    }
+
+    const imgUrls = extractImageUrlsFromText(userText);
+    if (imgUrls.length && /\b(foto|perfil|avatar|imagen|pon|cambia|usa)\b/.test(t)) {
+      return {
+        cleanText: "Detecté ese enlace de imagen. Confirme abajo para aplicarlo como foto de perfil.",
+        avatarProposal: { url: imgUrls[0] }
+      };
+    }
+    const topicMatch = t.match(/\b(gym|fitness|pesas|código|codigo|programaci[oó]n|estudio|ingl[eé]s|idioma|dibujo|anime|general)\b/);
+    let topic = "drawing";
+    if (topicMatch) {
+      const w = topicMatch[1];
+      if (w.includes("gym") || w.includes("fitness") || w.includes("pesas")) topic = "fitness";
+      else if (w.includes("cod") || w.includes("program")) topic = "coding";
+      else if (w.includes("estud") || w.includes("ingl") || w.includes("idioma")) topic = "study";
+      else if (w.includes("general")) topic = "custom";
+    }
+
+    const nameMatch = userText.match(/(?:cuenta|perfil)\s+(?:llamada\s+|de\s+)?["']?([a-zA-Z0-9 áéíóúÁÉÍÓÚ_-]{2,28})["']?/i);
+    if (/\b(crea|crear|nueva|abre)\b/.test(t) && /\b(cuenta|perfil)\b/.test(t)) {
+      const name = nameMatch ? nameMatch[1].trim() : `${TOPIC_PRESETS[topic].label} 2`;
+      return {
+        cleanText: `Preparé la cuenta "${name}" (${TOPIC_PRESETS[topic].label}). Confirme abajo para crearla.`,
+        profileProposal: { action: "create", name, topic }
+      };
+    }
+
+    if (/\b(cambia|cambiar|pasa)\b/.test(t) && /\b(cuenta|perfil)\b/.test(t) && nameMatch) {
+      return {
+        cleanText: `Listo para cambiar a la cuenta "${nameMatch[1].trim()}". Confirme abajo.`,
+        profileProposal: { action: "switch", name: nameMatch[1].trim() }
+      };
+    }
+
+    if (/\b(rutina|entreno|entrenamiento)\b/.test(t) && /\b(crea|haz|arma|pon|actualiza|edita)\b/.test(t)) {
+      const active = getActiveRoutineObj();
+      const isEdit = /\b(actualiza|edita|agrega|añade|ponle)\b/.test(t) && active.type === "custom";
+      const routineName = isEdit
+        ? active.data.name
+        : (topic === "fitness" ? "Rutina Gym Exprés" : topic === "coding" ? "Sprint de Código" : "Rutina Exprés");
+      const exercises = topic === "fitness"
+        ? [
+            { title: "Calentamiento articular", meta: "8m", desc: "Movilidad general.", url: "" },
+            { title: "Bloque principal de fuerza", meta: "4x8-10", desc: "Control técnico.", url: "" }
+          ]
+        : [
+            { title: "Calentamiento enfocado", meta: "10m", desc: "Preparación base.", url: "" },
+            { title: "Práctica deliberada", meta: "25m", desc: "Ejecución sin distracciones.", url: "" }
+          ];
+      return {
+        cleanText: `Armé esta propuesta de rutina. Confirme abajo para ${isEdit ? "actualizarla" : "guardarla"}.`,
+        proposal: { name: routineName, targetKey: isEdit ? active.key : null, exercises }
+      };
+    }
+
+    return null;
+  }
+
+  async function sendJarvisMessage(ev) {
+    ev.preventDefault();
+    if (jarvisIsLoading) return;
+    const input = document.getElementById("jarvisInput");
+    const sendBtn = document.getElementById("jarvisSendBtn");
+    const userText = input.value.trim();
+    const imgObj = jarvisPendingImage;
+    if (!userText && !imgObj) return;
+
+    jarvisIsLoading = true;
+    sendBtn.disabled = true;
+    input.value = "";
+    removeJarvisImage();
+
+    const detectedYtLinks = extractAllYouTubeUrls(userText);
+    const detectedImgLinks = extractImageUrlsFromText(userText);
+    const promptText = userText || "Analiza este dibujo y dame consejos prácticos para mejorar.";
+    const activeSession = jarvisSessions.find(s => s.id === activeJarvisSessionId);
+    if (activeSession && userText && /^chat\s+\d+$/i.test(activeSession.title)) {
+      activeSession.title = userText.slice(0, 28);
+      renderJarvisSessionList();
+    }
+
+    const userParts = [];
+    if (imgObj && imgObj.base64) {
+      userParts.push({ inlineData: { mimeType: imgObj.mimeType || "image/jpeg", data: imgObj.base64 } });
+    }
+    userParts.push({ text: promptText });
+
+    appendJarvisBubble("user", userText || "(Imagen enviada)", imgObj ? imgObj.dataUrl : null);
+    jarvisHistory.push({ role: "user", parts: userParts });
+
+    if (detectedImgLinks.length && /\b(foto|perfil|avatar|imagen|pon|cambia|usa)\b/i.test(userText)) {
+      appendAvatarProposalCard({ url: detectedImgLinks[0] });
+    }
+    detectedYtLinks.forEach(info => {
+      appendMusicProposalCard({ title: "Pista de YouTube", url: info.url });
+    });
+
+    if (!GEMINI_API_KEY) {
+      const localFallback = !imgObj ? buildLocalJarvisFallback(userText) : null;
+      if (localFallback) {
+        appendJarvisBubble("assistant", localFallback.cleanText);
+        if (localFallback.proposal) appendRoutineProposalCard(localFallback.proposal);
+        if (localFallback.profileProposal) appendProfileProposalCard(localFallback.profileProposal);
+        if (localFallback.avatarProposal) appendAvatarProposalCard(localFallback.avatarProposal);
+        if (localFallback.noteProposal) appendNoteSaveProposalCard(localFallback.noteProposal);
+        if (isRoutineRequestText(userText)) appendRoutineSuggestionsCard(userText);
+      } else {
+        appendJarvisBubble("assistant", "Modo local activo: configure GEMINI_API_KEY para respuestas con visión y nube.");
+        if (isRoutineRequestText(userText)) appendRoutineSuggestionsCard(userText);
+      }
+      saveJarvisSessions();
+      jarvisIsLoading = false;
+      sendBtn.disabled = false;
+      return;
+    }
+
+    showJarvisTyping(true);
+
+    const activeTopic = getActiveProfileTopic();
+    const topicLabel = TOPIC_PRESETS[activeTopic].label;
+    const customList = Object.values(customRoutines).map(r => r.name).join(", ") || "ninguna";
+    const profileList = Object.values(profilesStore.profiles).map(p => p.name).join(", ") || "Principal";
+    const savedNotesSummary = jarvisNotes.length
+      ? jarvisNotes.map(n => `- ${n.name}: ${String(n.content || "").slice(0, 120)}`).join("\n")
+      : "(ninguna)";
+
+    const systemPrompt =
+      `Eres J.A.R.V.I.S., asistente elegante y directo en español. Cuenta activa: "${topicLabel}". Rutinas personalizadas: [${customList}]. Perfiles: [${profileList}]. ` +
+      `Cuando el usuario envíe o pida evaluar un dibujo, SIEMPRE incluye una puntuación objetiva del 0 al 10 (ej. "Puntaje: 8/10") justificada en 2-3 puntos. ` +
+      `Memoria guardada del usuario:\n${savedNotesSummary}\n` +
+      `Si el usuario pide guardar/recordar algo (como una rutina o nota), SIEMPRE pide que confirme un nombre incluyendo [NOTE_PROPOSAL]{"name":"","content":"..."}[/NOTE_PROPOSAL] (deja "name" vacío si no especificó uno). ` +
+      `Si el usuario pide crear/editar una rutina de cualquier tema, incluye [ROUTINE_PROPOSAL]{"name":"...","targetKey":null,"exercises":[{"title":"...","meta":"4x10 / 15m","desc":"...","url":""}]}[/ROUTINE_PROPOSAL]. ` +
+      `Si pide crear/cambiar cuenta o cambiar temática, incluye [PROFILE_PROPOSAL]{"action":"create|switch|topic","name":"...","topic":"drawing|fitness|coding|study|custom"}[/PROFILE_PROPOSAL]. ` +
+      `Si pide poner/cambiar foto de perfil con un enlace de imagen, incluye [AVATAR_PROPOSAL]{"url":"https://...","profileId":""}[/AVATAR_PROPOSAL].`;
+
+    try {
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
+      const res = await fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: jarvisHistory.slice(-12),
+          systemInstruction: { parts: [{ text: systemPrompt }] }
+        })
+      });
+      const data = await res.json();
+      showJarvisTyping(false);
+      const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      if (replyText) {
+        jarvisHistory.push({ role: "model", parts: [{ text: replyText }] });
+        const { cleanText, proposal, profileProposal, avatarProposal, noteProposal, suggestedLinks, musicProposals, musicCommand } = parseJarvisSpecialBlocks(replyText);
+        const score = extractJarvisScore(cleanText, !!imgObj);
+        if (cleanText || suggestedLinks.length > 0) {
+          appendJarvisBubble("assistant", cleanText, null, suggestedLinks, score);
+        }
+        if (proposal) appendRoutineProposalCard(proposal);
+        if (profileProposal) appendProfileProposalCard(profileProposal);
+        if (avatarProposal) appendAvatarProposalCard(avatarProposal);
+        if (noteProposal) appendNoteSaveProposalCard(noteProposal);
+        if (isRoutineRequestText(userText)) appendRoutineSuggestionsCard(userText);
+        musicProposals.forEach(mp => appendMusicProposalCard(mp));
+        if (musicCommand) executeJarvisMusicCommand(musicCommand);
+        saveJarvisSessions();
+      } else {
+        jarvisHistory.pop();
+        const localFallback = !imgObj ? buildLocalJarvisFallback(userText) : null;
+        if (localFallback) {
+          appendJarvisBubble("assistant", localFallback.cleanText);
+          if (localFallback.proposal) appendRoutineProposalCard(localFallback.proposal);
+          if (localFallback.profileProposal) appendProfileProposalCard(localFallback.profileProposal);
+          if (localFallback.avatarProposal) appendAvatarProposalCard(localFallback.avatarProposal);
+          if (localFallback.noteProposal) appendNoteSaveProposalCard(localFallback.noteProposal);
+          if (isRoutineRequestText(userText)) appendRoutineSuggestionsCard(userText);
+          saveJarvisSessions();
+        } else {
+          appendJarvisBubble("error", "J.A.R.V.I.S. no recibió una respuesta válida.");
+        }
+      }
+    } catch {
+      showJarvisTyping(false);
+      jarvisHistory.pop();
+      const localFallback = !imgObj ? buildLocalJarvisFallback(userText) : null;
+      if (localFallback) {
+        appendJarvisBubble("assistant", localFallback.cleanText);
+        if (localFallback.proposal) appendRoutineProposalCard(localFallback.proposal);
+        if (localFallback.profileProposal) appendProfileProposalCard(localFallback.profileProposal);
+        if (localFallback.avatarProposal) appendAvatarProposalCard(localFallback.avatarProposal);
+        if (localFallback.noteProposal) appendNoteSaveProposalCard(localFallback.noteProposal);
+        if (isRoutineRequestText(userText)) appendRoutineSuggestionsCard(userText);
+        saveJarvisSessions();
+      } else {
+        appendJarvisBubble("error", "Error de conexión con J.A.R.V.I.S. Inténtelo de nuevo.");
+      }
+    } finally {
+      jarvisIsLoading = false;
+      sendBtn.disabled = false;
+    }
+  }
+
+  function clearJarvisChat() {
+    jarvisHistory = [];
+    removeJarvisImage();
+    const container = document.getElementById("jarvisMessages");
+    if (container) container.innerHTML = "";
+    appendJarvisBubble(
+      "assistant",
+      "A sus órdenes, señor. Puedo revisar fotos de sus dibujos, buscar en sus rutinas y enlaces, proponer rutinas con confirmación o gestionar su cola de YouTube."
+    );
+    saveJarvisSessions();
+  }
+
+  function initJarvisChat() {
+    const savedSessions = safeStorageGet("animeJarvisSessions", []);
+    const savedActiveId = safeStorageGet("animeActiveJarvisSessionId", "");
+    if (Array.isArray(savedSessions) && savedSessions.length > 0) {
+      jarvisSessions = savedSessions;
+      const found = jarvisSessions.find(s => s.id === savedActiveId) || jarvisSessions[0];
+      activeJarvisSessionId = found.id;
+      jarvisHistory = Array.isArray(found.history) ? found.history.slice() : [];
+      const container = document.getElementById("jarvisMessages");
+      if (container && found.html) {
+        container.innerHTML = found.html;
+        container.scrollTop = container.scrollHeight;
+        return;
+      }
+    } else {
+      activeJarvisSessionId = `chat_${Date.now()}`;
+      jarvisSessions = [{ id: activeJarvisSessionId, title: "Chat 1", history: [], html: "" }];
+    }
+    const container = document.getElementById("jarvisMessages");
+    if (!container) return;
+    if (container.children.length === 0) {
+      clearJarvisChat();
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    initProfilesStore();
+    loadAppSettings();
+
+    const savedState = safeStorageGet("animeMusicState", null);
+    if (savedState && typeof savedState === "object") {
+      musicState = { ...musicState, ...savedState };
+    }
+    const savedMode = appSettings.zenOnStart ? "zen" : safeStorageGet("animeWorkspaceMode", "all");
+    sidebarCollapsed = !!safeStorageGet("animeSidebarCollapsed", false);
+    if (sidebarCollapsed) {
+      const shell = document.getElementById("appShell");
+      if (shell) shell.classList.add("sidebar-collapsed");
+    }
+
+    currentDate = new Date();
+    selectedKey = formatKey(currentDate);
+
+    document.getElementById("dayRefUrl").addEventListener("input", updateDayRefPreview);
+
+    renderCustomLinks();
+    populateRoutineSelector(TOPIC_PRESETS[getActiveProfileTopic()].defaultRoutineId);
+    selectDay(selectedKey);
+    renderMusicPlayer();
+    initJarvisChat();
+    renderJarvisSessionList();
+    setWorkspaceMode(savedMode);
+
+    document.addEventListener("click", (e) => {
+      const wrap = document.getElementById("profileFabWrap");
+      const pop = document.getElementById("profilePopover");
+      if (wrap && pop && pop.classList.contains("open") && !wrap.contains(e.target)) {
+        pop.classList.remove("open");
+      }
+    });
+
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  });
+</script>
+</body>
+</html>
